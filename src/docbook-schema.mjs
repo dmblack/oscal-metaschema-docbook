@@ -14,7 +14,7 @@ const local = (tag) => tag?.replace(/^.*:/u, '')
 /**
  * Read a DocBook RELAX NG schema.
  * @param {string} text - The schema's XML text.
- * @returns {{elements: Map<string, {documentation: string|null, children: Set<string>, attributes: Set<string>}>}} Facts by element name.
+ * @returns {{elements: Map<string, {documentation: string|null, children: Set<string>, attributes: Set<string>, text: boolean}>}} Facts by element name.
  */
 export function readDocBookSchema(text) {
   const tree = parser.parse(text)
@@ -40,22 +40,27 @@ export function readDocBookSchema(text) {
 
   const textOf = (nodes) => nodes.map((node) => node['#text'] ?? (Array.isArray(node[tagOf(node)]) ? textOf(node[tagOf(node)]) : '')).join('')
 
-  /** Walk a content pattern: record child element names and attribute names, following refs but not entering child elements. */
-  const walk = (nodes, children, attributes, seen) => {
+  /**
+   * Walk a content pattern: record child element names, attribute names and whether text is allowed, following refs but
+   * not entering child elements or attributes.
+   */
+  const walk = (nodes, entry, seen) => {
+    const { children, attributes } = entry
     for (const node of nodes) {
       const tag = local(tagOf(node))
       if (!tag || tag === 'documentation') continue
       const content = node[tagOf(node)]
       if (tag === 'element') { if (node[':@']?.name) children.add(local(node[':@'].name)); continue }
       if (tag === 'attribute') { if (node[':@']?.name) attributes.add(node[':@'].name); continue }
+      if (tag === 'text' || tag === 'data' || tag === 'value') { entry.text = true; continue }
       if (tag === 'ref' || tag === 'parentRef') {
         const name = node[':@'].name
         if (seen.has(name)) continue
         seen.add(name)
-        for (const body of defines.get(name) ?? []) walk(body, children, attributes, seen)
+        for (const body of defines.get(name) ?? []) walk(body, entry, seen)
         continue
       }
-      if (Array.isArray(content)) walk(content, children, attributes, seen)
+      if (Array.isArray(content)) walk(content, entry, seen)
     }
   }
 
@@ -64,10 +69,10 @@ export function readDocBookSchema(text) {
     const name = local(node[':@'].name)
     const body = node[tagOf(node)]
     const doc = body.find((child) => local(tagOf(child)) === 'documentation')
-    if (!elements.has(name)) elements.set(name, { documentation: null, children: new Set(), attributes: new Set() })
+    if (!elements.has(name)) elements.set(name, { documentation: null, children: new Set(), attributes: new Set(), text: false })
     const entry = elements.get(name)
     if (doc && !entry.documentation) entry.documentation = textOf(doc[tagOf(doc)]).replace(/\s+/gu, ' ').trim()
-    walk(body, entry.children, entry.attributes, new Set())
+    walk(body, entry, new Set())
   }
   return { elements }
 }

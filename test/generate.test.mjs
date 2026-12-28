@@ -60,3 +60,13 @@ test('a provisional treatment DocBook does not allow is rejected', async () => {
   const open = new Map([[id, { id, provisional: { element: 'variablelist', why: 'test' } }]])
   await assert.rejects(async () => buildMapping({ facts: await load('component'), schema, decisions, open, release: release.release, model: 'component' }), /biblioentry cannot contain variablelist/u)
 })
+
+test('a value also printed in an element that holds only text is copied as literal text', async () => {
+  const { mapping } = buildMapping({ facts: await load('ssp'), schema, decisions, release: release.release, model: 'ssp' })
+  const metadata = mapping.definitions.find((definition) => definition.id === 'oscal-metadata:assembly:metadata')
+  const published = metadata.members.find((member) => member.jsonKey === 'published')
+  assert.equal(published.also.element, 'pubdate')
+  assert.deepEqual(published.also.value, { text: 'literal', rule: 'general.also-literal' })
+  assert.equal(schema.elements.get('pubdate').text, true)
+  assert.ok(!schema.elements.get('pubdate').children.has('phrase'))
+})

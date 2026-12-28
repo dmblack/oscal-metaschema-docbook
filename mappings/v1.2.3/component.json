@@ -12,7 +12,7 @@
       "sha256": "93e9d4a35a423488c909b97d3e43a9e7f5c7a3ca1320d8287d80de06c1de35d5"
     },
     "decisions": {
-      "sha256": "906055ed9c5a8a711f10cfebbae40a1b4a237ea8ef9e7f6a9d094a59f5b44028",
+      "sha256": "2f8bfdf43d9836c3de8c5678fa0a5ecad5e65d9a67109df46838f9f2b14a269b",
       "open": {
         "sha256": "29292abf256c053df3df431835ba75d4d858357b40f8279e06a1c1cc7de2f4bd"
       }
@@ -24,15 +24,15 @@
       },
       {
         "path": "src/docbook-schema.mjs",
-        "sha256": "6a7c83c0281560f27125c4a70d5b34691224dcd1998a9abe93f3722dc4c04486"
+        "sha256": "4562d0a8f07b7374ab370244c0c4a6f8a8a1ecdb8fb77ad7f619c66d339dd73f"
       },
       {
         "path": "src/mapping.mjs",
-        "sha256": "0a0e9d4349896ac40921ad6834c38e01fe5ccddc086ee21443108630529343d2"
+        "sha256": "8a927f643aff8d51d3e0843d31349b16bd0b42a8b5af0f5283f65e7445afac9e"
       },
       {
         "path": "src/render.mjs",
-        "sha256": "9b3e937f29e988855344c391553047d202f7655963c7cc394270abd3efe92ba0"
+        "sha256": "617249859531ef3955806bf448fc8a3effe28068a91218f3195a837ac9053cb0"
       },
       {
         "path": "scripts/generate.mjs",
@@ -2216,7 +2216,12 @@
           "also": {
             "element": "title",
             "in": "info",
-            "rule": "match.document-title"
+            "rule": "match.document-title",
+            "value": {
+              "element": "phrase",
+              "markup": "inline",
+              "rule": "general.markup-line"
+            }
           },
           "rule": "general.scalar-entry"
         },
@@ -2243,7 +2248,11 @@
           "also": {
             "element": "pubdate",
             "in": "info",
-            "rule": "match.publication-date"
+            "rule": "match.publication-date",
+            "value": {
+              "text": "literal",
+              "rule": "general.also-literal"
+            }
           },
           "rule": "general.scalar-entry"
         },

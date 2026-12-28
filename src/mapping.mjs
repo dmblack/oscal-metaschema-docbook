@@ -152,8 +152,12 @@ export function buildMapping({ facts, schema, decisions, open = new Map(), relea
     if (match) {
       used.add(`${match.id}@${match.definition}`)
       const matched = { element: match.docbook, ...(match.in && { in: match.in }), rule: match.id }
-      if (!match.also) return { as: 'element', ...matched, value: valueElement(field.datatype), ...base }
-      return { as: 'entry', term: { formalName: member.formalName }, value: valueElement(field.datatype), also: matched, ...base, rule: 'general.scalar-entry' }
+      const value = valueElement(field.datatype)
+      if (!match.also) return { as: 'element', ...matched, value, ...base }
+      // The also-element holds the value element where DocBook allows it, otherwise the literal text.
+      const literal = !value.markup && !allows(match.docbook, value.element) && schema.elements.get(match.docbook)?.text
+      const also = { ...matched, value: literal ? { text: 'literal', rule: 'general.also-literal' } : value }
+      return { as: 'entry', term: { formalName: member.formalName }, value, also, ...base, rule: 'general.scalar-entry' }
     }
     if (field.datatype === 'markup-multiline' && member.inXml === 'UNWRAPPED') return { as: 'blocks', value: valueElement(field.datatype), ...base, rule: 'general.unwrapped-prose' }
     const none = noMatchFor(parent, member.name)
@@ -209,6 +213,8 @@ export function buildMapping({ facts, schema, decisions, open = new Map(), relea
           } else if (member.as === 'blocks') for (const block of MARKUP_BLOCKS) place(member.jsonKey, block)
           else place(member.jsonKey, 'variablelist')
           if (member.also && !allows(member.also.in, member.also.element)) clash('placement', definition, member.jsonKey, `${member.also.in} cannot contain ${member.also.element}`)
+          if (member.also && member.also.value.element && !member.also.value.markup && !allows(member.also.element, member.also.value.element))
+            clash('content', definition, member.jsonKey, `${member.also.element} cannot contain ${member.also.value.element}`, { allowed: [] })
           if (sectionSeen) later.push(member.jsonKey)
           continue
         }

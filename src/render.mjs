@@ -29,7 +29,7 @@ function part(p, formalNames) {
   if (p.as === 'blocks') return 'Its rendered blocks, without a term'
   if (p.as === 'assembly') return `See [${cell(formalNames.get(p.definition) ?? p.definition)}](#${anchor(p.definition)})`
   let text = `${code('varlistentry')}, term "${cell(p.term.formalName)}", value ${value(p.value)}`
-  if (p.also) text += `; also ${code(p.also.element)} in ${code(p.also.in)}`
+  if (p.also) text += `; also ${code(p.also.element)} in ${code(p.also.in)}${p.also.value?.text === 'literal' ? ' as its literal text' : ''}`
   if (p.references) text += `. Inside ${p.references.map((r) => `${code(r.context)}: ${r.element === 'xref' ? code('xref') : r.element === 'link' ? code('link linkend') : r.element} to index ${code(r.index)}`).join('; ')}`
   if (p.flags?.length) text += `. Flags: ${p.flags.map((f) => `${code(`@${f.name}`)} ${f.as === 'entry' ? 'as an entry' : f.as}`).join(', ')}`
   return text

@@ -105,6 +105,13 @@
       "docbook": "phrase",
       "register": "output.datatype-role",
       "why": "A phrase whose role is the value's datatype."
+    },
+    {
+      "id": "general.also-literal",
+      "applies": "A value also printed in an element that holds text but not the value's element, such as pubdate",
+      "docbook": "(text)",
+      "register": "output.text-exact",
+      "why": "The also-element holds the authored value as its text, unchanged. The entry printing the value keeps its value element and datatype role."
     }
   ],
   "nameFields": [
