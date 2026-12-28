@@ -98,7 +98,9 @@ Its scope is every definition the mapping leaves on general conventions only, an
 
 Notes are recorded statements a person reviews, and are not checked. The lexical search finds candidates; it cannot prove that DocBook has no equivalent under another name, which is why each finding lists what was considered.
 
-A proposal is `proposed`, `accepted` or `rejected`. Nothing in the review changes a mapping: an accepted proposal takes effect when its decision is recorded in decisions.json.
+A proposal is `proposed`, `accepted` or `rejected`. Nothing in the review changes a mapping: an accepted proposal takes effect when its decision is recorded in decisions.json, naming the proposal. The check fails if an accepted proposal has no such decision, or a decision names a proposal that is not accepted.
+
+**Acceptance rule (28 December 2026).** A proposal is accepted only when the name search found its DocBook element or attribute value for one of its OSCAL targets, and it fits with nothing left over: its content and preservation answers are both yes. Anything that needs a person's review stays proposed. The check enforces the rule.
 
 The review is not part of the published package, which carries only the mappings.
 

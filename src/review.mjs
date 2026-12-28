@@ -166,8 +166,17 @@ export function buildReview({ facts, schema, titlePages, mapping, review, decisi
       answers[q] = { answer: a.answer, note: a.note, verified: claims(`${where} ${q}`, a) }
     }
     for (const q of Object.keys(p.answers ?? {})) if (!questions.includes(q)) problems.push(`${where}: unknown question ${q}`)
+    // The acceptance rule: found by the name search for one of its targets, and nothing left over.
+    const found = p.oscal.some((t) => {
+      const names = [t.member, t.flag, t.definition && byId.get(t.definition)?.name, t.context && byId.get(definitionOf(t))?.name, ...(t.values ?? [])].filter(Boolean)
+      return names.some((name) => lexicalCandidates(name, schema).includes(key))
+    })
+    if (p.status === 'accepted' && review.acceptance?.rule === 'found-by-search') {
+      if (!found) problems.push(`${where}: accepted, but ${key} was not found by the name search for any of its targets`)
+      for (const q of ['content', 'preservation']) if (p.answers?.[q]?.answer !== 'yes') problems.push(`${where}: accepted, but its ${q} answer is not yes`)
+    }
     proposals.push({
-      id: p.id, status: p.status, oscal: targets, docbook: { ...p.docbook, definition: text ?? null }, ...(p.condition && { condition: p.condition }),
+      id: p.id, status: p.status, foundBySearch: found, oscal: targets, docbook: { ...p.docbook, definition: text ?? null }, ...(p.condition && { condition: p.condition }),
       answers, considered: considered(where, p.considered), why: p.why,
     })
   }
@@ -213,6 +222,7 @@ export function buildReview({ facts, schema, titlePages, mapping, review, decisi
     scoped,
     review: {
       principle: decisions.principle.text,
+      ...(review.acceptance && { acceptance: review.acceptance }),
       questions: decisions.questions,
       docbook: { classes, structure, titlePages: pages },
       scope: coverage,

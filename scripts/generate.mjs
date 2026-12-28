@@ -116,6 +116,10 @@ for (const id of open.keys()) if (!seenClashes.has(id)) problems.push(`Recorded 
 // Every recorded proposal target must exist, and every recorded finding item be in scope, in at least one model.
 for (const p of review.proposals) for (const t of p.oscal) if (!resolvedTargets.has(JSON.stringify(t))) problems.push(`Review proposal ${p.id} names a target no model has: ${JSON.stringify(t)}`)
 for (const n of review.noEquivalent) for (const item of n.items) if (!scopedItems.has(item)) problems.push(`Review finding ${n.id} names ${item}, which no model has in scope`)
+// An accepted proposal is recorded as a decision that names it, and a decision names only an accepted proposal.
+const named = new Set([...decisions.matches, ...decisions.nameFields, ...decisions.general].map((d) => d.review).filter(Boolean))
+for (const p of review.proposals) if (p.status === 'accepted' && !named.has(p.id)) problems.push(`Review proposal ${p.id} is accepted but no decision records it`)
+for (const id of named) if (review.proposals.find((p) => p.id === id)?.status !== 'accepted') problems.push(`A decision names review proposal ${id}, which is not accepted`)
 const proposalIds = review.proposals.map((p) => p.id)
 if (new Set(proposalIds).size !== proposalIds.length) problems.push('Review proposal ids are not unique')
 

@@ -136,6 +136,11 @@ export function buildMapping({ facts, schema, decisions, open = new Map(), relea
     const datatype = flag.definition.datatype
     const match = matchesFor(parent, { flag: flag.name })[0]
     const references = referencesOf(parent, { flag: flag.name })
+    if (match?.value) {
+      // A value match keeps the flag's entry and changes only the element that prints its value.
+      used.add(`${match.id}@${match.definition}`)
+      return { as: 'entry', term: { formalName: flag.formalName }, value: { element: match.docbook, ...(match.class && { class: match.class }), rule: match.id }, ...(references.length && { references }), rule: 'general.scalar-entry' }
+    }
     if (match) { used.add(`${match.id}@${match.definition}`); return { as: match.attribute ? 'attribute' : 'element', element: match.docbook, ...(match.class && { class: match.class }), ...(!match.attribute && { value: valueElement(datatype) }), rule: match.id } }
     if (parent.kind === 'assembly' && flag.name === 'uuid' && datatype === 'uuid') return { as: 'xml:id', printed: false, rule: 'general.own-uuid' }
     if (facts.anchors.some((anchor) => anchor.definition === parent && anchor.flag === flag.name)) return { as: 'xml:id', printed: false, rule: 'general.indexed-token' }

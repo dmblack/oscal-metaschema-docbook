@@ -12,9 +12,9 @@
       "sha256": "93e9d4a35a423488c909b97d3e43a9e7f5c7a3ca1320d8287d80de06c1de35d5"
     },
     "decisions": {
-      "sha256": "56e90df97cb750acc8a86cd9fd98f1d306088eca3811d19666a1f3470c83aaaa",
+      "sha256": "d27c3b5e85f024f1c1eb0a7f79436a67f84ea2ed6c094bcb9b47bbf4665e90ac",
       "open": {
-        "sha256": "29292abf256c053df3df431835ba75d4d858357b40f8279e06a1c1cc7de2f4bd"
+        "sha256": "8c2128da79b54330fe3fc24f825250e674ba94db3afe34631348994e4d54fbab"
       }
     },
     "generator": [
@@ -28,7 +28,7 @@
       },
       {
         "path": "src/mapping.mjs",
-        "sha256": "5316f54078d52151b91e3736016983907e05906e2b88b47410089040e01378a9"
+        "sha256": "e225a26dc4a3f767fc71b3d4744a072a4dfad9da7878d79ae271f44fa065c3d7"
       },
       {
         "path": "src/render.mjs",
@@ -36,7 +36,7 @@
       },
       {
         "path": "scripts/generate.mjs",
-        "sha256": "47079f92fb21afa7e5b8eec6b3ea59fc09fef61271deb1029bf671acc9e47747"
+        "sha256": "be8c6d6c0ac98bc57220c078e8a485723d0107872783a8e99d0c99ec2c2038d5"
       }
     ]
   },
@@ -62,7 +62,7 @@
   "counts": {
     "assemblies": 49,
     "definitions": 184,
-    "clashes": 18
+    "clashes": 14
   },
   "rules": [
     {
@@ -84,7 +84,7 @@
         "of": "varlistentry",
         "text": "A wrapper for a set of terms and the associated description in a variable list"
       },
-      "uses": 36,
+      "uses": 35,
       "register": "mapping.items-variablelist",
       "why": "The term is the formal name; the listitem holds its content."
     },
@@ -149,7 +149,7 @@
         "of": "section",
         "text": "A recursive section"
       },
-      "uses": 6,
+      "uses": 10,
       "register": "mapping.native-docbook",
       "why": "The section's title is the field NIST describes as the object's human-readable name."
     },
@@ -201,7 +201,7 @@
         "of": "phrase",
         "text": "A span of text"
       },
-      "uses": 75,
+      "uses": 74,
       "register": "output.datatype-role",
       "why": "A phrase whose role is the value's datatype."
     },
@@ -214,7 +214,7 @@
         "of": "varlistentry",
         "text": "A wrapper for a set of terms and the associated description in a variable list"
       },
-      "uses": 88,
+      "uses": 87,
       "register": "mapping.items-variablelist",
       "why": "The term is the formal name; the listitem holds the value."
     },
@@ -227,7 +227,7 @@
         "of": "section",
         "text": "A recursive section"
       },
-      "uses": 5,
+      "uses": 6,
       "register": "mapping.native-docbook",
       "why": "Titled with its formal name."
     },
@@ -336,6 +336,30 @@
       "why": "The document title. info entries are additional, because DocBook processing suppresses info (mapping.properties-visible)."
     },
     {
+      "id": "match.protocol-name",
+      "kind": "semantic",
+      "applies": null,
+      "docbook": "systemitem",
+      "class": "protocol",
+      "definition": {
+        "of": "systemitem class=\"protocol\"",
+        "text": "A protocol (ftp)"
+      },
+      "nist": [
+        {
+          "definition": "oscal-implementation-common:assembly:protocol",
+          "flag": "name",
+          "text": "The common name of the protocol, which should be the appropriate \"service name\" from the IANA Service Name and Transport Protocol Port Number Registry."
+        }
+      ],
+      "for": [
+        "oscal-implementation-common:assembly:protocol"
+      ],
+      "uses": 1,
+      "register": "mapping.scalar-elements",
+      "why": "The protocol's IANA service name, printed as its entry's value in a systemitem of class protocol. Accepted from the reverse review (protocol-name-systemitem), 28 December 2026."
+    },
+    {
       "id": "match.publication-date",
       "kind": "semantic",
       "applies": null,
@@ -397,6 +421,29 @@
       "uses": 1,
       "register": "presentation.suppressed-elements",
       "why": "A summary of the resource. DocBook XSL 1.79.2 does not print it in a bibliography entry, which DocBook allows; the publication profile decides."
+    },
+    {
+      "id": "match.resource-title",
+      "kind": "semantic",
+      "applies": null,
+      "docbook": "title",
+      "definition": {
+        "of": "title",
+        "text": "The text of the title of a section of a document or of a formal block-level element"
+      },
+      "nist": [
+        {
+          "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+          "member": "title",
+          "text": "An optional name given to the resource, which may be used by a tool for display and navigation."
+        }
+      ],
+      "for": [
+        "oscal-metadata:assembly:back-matter/assembly:resource"
+      ],
+      "uses": 1,
+      "register": "mapping.native-docbook",
+      "why": "A name given to the resource, for display, as its bibliography entry's title. Accepted from the reverse review (resource-title), 28 December 2026."
     },
     {
       "id": "match.resource-uri",
@@ -480,10 +527,54 @@
       }
     },
     {
+      "definition": "oscal-implementation-common:assembly:protocol",
+      "field": "title",
+      "kind": "semantic",
+      "status": "decided",
+      "nist": "A human readable name for the protocol (e.g., Transport Layer Security).",
+      "docbook": {
+        "of": "title",
+        "text": "The text of the title of a section of a document or of a formal block-level element"
+      }
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata/assembly:location",
+      "field": "title",
+      "kind": "semantic",
+      "status": "decided",
+      "nist": "A name given to the location, which may be used by a tool for display and navigation.",
+      "docbook": {
+        "of": "title",
+        "text": "The text of the title of a section of a document or of a formal block-level element"
+      }
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata/assembly:revision",
+      "field": "title",
+      "kind": "semantic",
+      "status": "decided",
+      "nist": "A name given to the document revision, which may be used by a tool for display and navigation.",
+      "docbook": {
+        "of": "title",
+        "text": "The text of the title of a section of a document or of a formal block-level element"
+      }
+    },
+    {
+      "definition": "oscal-implementation-common:assembly:authorized-privilege",
+      "field": "title",
+      "kind": "semantic",
+      "status": "decided",
+      "nist": "A human readable name for the privilege.",
+      "docbook": {
+        "of": "title",
+        "text": "The text of the title of a section of a document or of a formal block-level element"
+      }
+    },
+    {
       "definition": "oscal-implementation-common:assembly:system-user",
       "field": "title",
       "kind": "semantic",
-      "status": "provisional",
+      "status": "decided",
       "nist": "A name given to the user, which may be used by a tool for display and navigation.",
       "docbook": {
         "of": "title",
@@ -499,12 +590,12 @@
       "description": "Identifies a specific system privilege held by the user, along with an associated description and/or rationale for the privilege.",
       "treatments": [
         {
-          "when": "otherwise",
-          "element": "varlistentry",
-          "term": {
-            "formalName": "Privilege"
+          "when": "always",
+          "element": "section",
+          "title": {
+            "member": "title"
           },
-          "rule": "general.assembly-entry"
+          "rule": "general.named-assembly"
         }
       ],
       "flags": [],
@@ -574,12 +665,6 @@
             "rule": "general.scalar"
           },
           "rule": "general.scalar-entry"
-        }
-      ],
-      "clashes": [
-        {
-          "id": "name-field:oscal-implementation-common:assembly:authorized-privilege#title",
-          "kind": "name-field"
         }
       ]
     },
@@ -984,6 +1069,14 @@
       "description": "Information about the protocol used to provide a service.",
       "treatments": [
         {
+          "when": "name-field-present",
+          "element": "section",
+          "title": {
+            "member": "title"
+          },
+          "rule": "general.named-assembly"
+        },
+        {
           "when": "repeated-and-flat",
           "element": "seglistitem",
           "rule": "general.flat-records"
@@ -1017,9 +1110,9 @@
             "formalName": "Protocol Name"
           },
           "value": {
-            "element": "phrase",
-            "role": "string",
-            "rule": "general.scalar"
+            "element": "systemitem",
+            "class": "protocol",
+            "rule": "match.protocol-name"
           },
           "rule": "general.scalar-entry"
         }
@@ -1057,12 +1150,6 @@
           "min": 0,
           "max": "unbounded",
           "as": "assembly"
-        }
-      ],
-      "clashes": [
-        {
-          "id": "name-field:oscal-implementation-common:assembly:protocol#title",
-          "kind": "name-field"
         }
       ]
     },
@@ -1346,6 +1433,16 @@
           },
           "rule": "general.multiline-entry"
         }
+      ],
+      "clashes": [
+        {
+          "id": "order:oscal-implementation-common:assembly:system-component",
+          "kind": "order",
+          "provisional": {
+            "wrap": "section",
+            "why": "Keeps NIST's model order within DocBook's content model, as for the other order clashes. Raised on 28 December 2026 when the reverse review's name-fields-title proposal was accepted: protocols and authorized privileges can now print as sections."
+          }
+        }
       ]
     },
     {
@@ -1425,8 +1522,15 @@
           "title": {
             "member": "title"
           },
-          "rule": "general.named-assembly",
-          "provisional": "name-field:oscal-implementation-common:assembly:system-user#title"
+          "rule": "general.named-assembly"
+        },
+        {
+          "when": "contains-section",
+          "element": "section",
+          "title": {
+            "formalName": "System User"
+          },
+          "rule": "general.sectioning-assembly"
         },
         {
           "when": "repeated-and-flat",
@@ -1616,11 +1720,11 @@
       ],
       "clashes": [
         {
-          "id": "name-field:oscal-implementation-common:assembly:system-user#title",
-          "kind": "name-field",
+          "id": "order:oscal-implementation-common:assembly:system-user",
+          "kind": "order",
           "provisional": {
-            "nameField": true,
-            "why": "NIST's description reads as the object's human-readable name, the test oscal-docbook's mapping.md gives for name fields. As in the native-mapping preview of 27 December 2026."
+            "wrap": "section",
+            "why": "Keeps NIST's model order within DocBook's content model, as for the other order clashes. Raised on 28 December 2026 when the reverse review's name-fields-title proposal was accepted: protocols and authorized privileges can now print as sections."
           }
         }
       ]
@@ -1982,27 +2086,14 @@
           "max": 1,
           "datatype": "markup-line",
           "inXml": "WRAPPED",
-          "as": "entry",
-          "term": {
-            "formalName": "Resource Title"
-          },
+          "as": "element",
+          "element": "title",
+          "rule": "match.resource-title",
           "value": {
             "element": "phrase",
             "markup": "inline",
             "rule": "general.markup-line"
-          },
-          "rule": "general.scalar-entry",
-          "clashes": [
-            {
-              "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#title",
-              "kind": "placement",
-              "container": "biblioentry",
-              "provisional": {
-                "element": "title",
-                "why": "DocBook allows title in a bibliography entry, and NIST describes the field as a name given to the resource. As in the native-mapping preview of 27 December 2026."
-              }
-            }
-          ]
+          }
         },
         {
           "name": "description",
@@ -2859,6 +2950,14 @@
       "description": "A physical point of presence, which may be associated with people, organizations, or other concepts within the current or linked OSCAL document.",
       "treatments": [
         {
+          "when": "name-field-present",
+          "element": "section",
+          "title": {
+            "member": "title"
+          },
+          "rule": "general.named-assembly"
+        },
+        {
           "when": "repeated-and-flat",
           "element": "seglistitem",
           "rule": "general.flat-records"
@@ -3051,12 +3150,6 @@
             ]
           },
           "rule": "general.multiline-entry"
-        }
-      ],
-      "clashes": [
-        {
-          "id": "name-field:oscal-metadata:assembly:metadata/assembly:location#title",
-          "kind": "name-field"
         }
       ]
     },
@@ -3319,9 +3412,8 @@
             {
               "index": "index-metadata-location-uuid",
               "context": "oscal-metadata:field:location-uuid",
-              "element": "link",
-              "attribute": "linkend",
-              "text": "authored value",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
               "rule": "general.reference"
             }
           ],
@@ -3396,6 +3488,14 @@
       "formalName": "Revision History Entry",
       "description": "An entry in a sequential list of revisions to the containing document, expected to be in reverse chronological order (i.e. latest first).",
       "treatments": [
+        {
+          "when": "name-field-present",
+          "element": "section",
+          "title": {
+            "member": "title"
+          },
+          "rule": "general.named-assembly"
+        },
         {
           "when": "repeated-and-flat",
           "element": "seglistitem",
@@ -3579,12 +3679,6 @@
             ]
           },
           "rule": "general.multiline-entry"
-        }
-      ],
-      "clashes": [
-        {
-          "id": "name-field:oscal-metadata:assembly:metadata/assembly:revision#title",
-          "kind": "name-field"
         }
       ]
     },
@@ -7132,49 +7226,30 @@
       ]
     },
     {
-      "id": "name-field:oscal-implementation-common:assembly:authorized-privilege#title",
-      "kind": "name-field",
-      "definition": "oscal-implementation-common:assembly:authorized-privilege",
-      "part": "title",
-      "detail": "Has a title field, not yet decided as a name field: NIST describes it as \"A human readable name for the privilege.\""
-    },
-    {
-      "id": "name-field:oscal-implementation-common:assembly:protocol#title",
-      "kind": "name-field",
-      "definition": "oscal-implementation-common:assembly:protocol",
-      "part": "title",
-      "detail": "Has a title field, not yet decided as a name field: NIST describes it as \"A human readable name for the protocol (e.g., Transport Layer Security).\""
-    },
-    {
-      "id": "name-field:oscal-implementation-common:assembly:system-user#title",
-      "kind": "name-field",
-      "definition": "oscal-implementation-common:assembly:system-user",
-      "part": "title",
-      "detail": "Has a title field, not yet decided as a name field: NIST describes it as \"A name given to the user, which may be used by a tool for display and navigation.\"",
+      "id": "order:oscal-implementation-common:assembly:system-component",
+      "kind": "order",
+      "definition": "oscal-implementation-common:assembly:system-component",
+      "detail": "NIST's model order puts remarks after protocols, which can print as a section; DocBook places a section's blocks before its subsections",
       "provisional": {
-        "nameField": true,
-        "why": "NIST's description reads as the object's human-readable name, the test oscal-docbook's mapping.md gives for name fields. As in the native-mapping preview of 27 December 2026."
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model, as for the other order clashes. Raised on 28 December 2026 when the reverse review's name-fields-title proposal was accepted: protocols and authorized privileges can now print as sections."
       }
     },
     {
-      "id": "name-field:oscal-metadata:assembly:metadata/assembly:location#title",
-      "kind": "name-field",
-      "definition": "oscal-metadata:assembly:metadata/assembly:location",
-      "part": "title",
-      "detail": "Has a title field, not yet decided as a name field: NIST describes it as \"A name given to the location, which may be used by a tool for display and navigation.\""
-    },
-    {
-      "id": "name-field:oscal-metadata:assembly:metadata/assembly:revision#title",
-      "kind": "name-field",
-      "definition": "oscal-metadata:assembly:metadata/assembly:revision",
-      "part": "title",
-      "detail": "Has a title field, not yet decided as a name field: NIST describes it as \"A name given to the document revision, which may be used by a tool for display and navigation.\""
+      "id": "order:oscal-implementation-common:assembly:system-user",
+      "kind": "order",
+      "definition": "oscal-implementation-common:assembly:system-user",
+      "detail": "NIST's model order puts remarks after authorized-privileges, which can print as a section; DocBook places a section's blocks before its subsections",
+      "provisional": {
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model, as for the other order clashes. Raised on 28 December 2026 when the reverse review's name-fields-title proposal was accepted: protocols and authorized privileges can now print as sections."
+      }
     },
     {
       "id": "order:oscal-metadata:assembly:metadata",
       "kind": "order",
       "definition": "oscal-metadata:assembly:metadata",
-      "detail": "NIST's model order puts locations, parties, responsible-parties, actions, remarks after roles, which can print as a section; DocBook places a section's blocks before its subsections",
+      "detail": "NIST's model order puts document-ids, props, links, locations, parties, responsible-parties, actions, remarks after revisions, which can print as a section; DocBook places a section's blocks before its subsections",
       "provisional": {
         "wrap": "section",
         "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
@@ -7254,18 +7329,6 @@
       "part": "remarks",
       "detail": "biblioentry cannot contain variablelist",
       "container": "biblioentry"
-    },
-    {
-      "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#title",
-      "kind": "placement",
-      "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
-      "part": "title",
-      "detail": "biblioentry cannot contain variablelist",
-      "container": "biblioentry",
-      "provisional": {
-        "element": "title",
-        "why": "DocBook allows title in a bibliography entry, and NIST describes the field as a name given to the resource. As in the native-mapping preview of 27 December 2026."
-      }
     },
     {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#@media-type",

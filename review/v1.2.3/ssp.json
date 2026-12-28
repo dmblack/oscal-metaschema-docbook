@@ -16,10 +16,10 @@
       "sha256": "88a2b63e7daa410191ed61c42989adbe4a9392c66a750aefe1d6ee7706e36af1"
     },
     "decisions": {
-      "sha256": "56e90df97cb750acc8a86cd9fd98f1d306088eca3811d19666a1f3470c83aaaa"
+      "sha256": "d27c3b5e85f024f1c1eb0a7f79436a67f84ea2ed6c094bcb9b47bbf4665e90ac"
     },
     "review": {
-      "sha256": "8723a9c7f5d8739e053674872c6a12fac733bbb8891623a40bd5fb234d765c37"
+      "sha256": "0989068ca210dd902b8708754b7edfb827dd83406a9fdf7b896070c03629367e"
     },
     "mapping": {
       "path": "mappings/v1.2.3/ssp.json"
@@ -35,7 +35,7 @@
       },
       {
         "path": "src/mapping.mjs",
-        "sha256": "5316f54078d52151b91e3736016983907e05906e2b88b47410089040e01378a9"
+        "sha256": "e225a26dc4a3f767fc71b3d4744a072a4dfad9da7878d79ae271f44fa065c3d7"
       },
       {
         "path": "src/render.mjs",
@@ -43,7 +43,7 @@
       },
       {
         "path": "scripts/generate.mjs",
-        "sha256": "47079f92fb21afa7e5b8eec6b3ea59fc09fef61271deb1029bf671acc9e47747"
+        "sha256": "be8c6d6c0ac98bc57220c078e8a485723d0107872783a8e99d0c99ec2c2038d5"
       },
       {
         "path": "src/docbook-xsl.mjs",
@@ -51,15 +51,20 @@
       },
       {
         "path": "src/review.mjs",
-        "sha256": "a805c6d235d5fd8f1e265d4a284e942a77ecdff9d444eb26cd21a4bfa80073b0"
+        "sha256": "820cc94457d720262611a02b81f0ee35cf0e7dd42a6f6aa8e4685e0c40613b68"
       },
       {
         "path": "src/render-review.mjs",
-        "sha256": "63bb3b255f31b69fd553cde1bc893ee9e2a928612ab2049df9a2307928e498a3"
+        "sha256": "36bc89fb743e96ed9885a40a40114fd7846ab1e4c1956f58c0682baf803415f9"
       }
     ]
   },
   "principle": "Use OSCAL's declared meaning where it is known, preserve the original value and context, and use generic DocBook structures when an equivalence is not established.",
+  "acceptance": {
+    "rule": "found-by-search",
+    "decided": "2026-12-28",
+    "text": "A proposal is accepted only when its DocBook element or attribute value was found by the generator's name search for one of its OSCAL targets, and it fits with nothing left over. Proposals that need a person's review, because no candidate was computed or because parts of the OSCAL content still need a place, stay proposed."
+  },
   "questions": [
     {
       "id": "meaning",
@@ -922,7 +927,7 @@
       "definition": "oscal-implementation-common:assembly:authorized-privilege",
       "part": null,
       "generic": [
-        "general.assembly-entry"
+        "general.named-assembly"
       ],
       "clashes": [],
       "words": [
@@ -934,30 +939,6 @@
       "findings": [
         "system-description"
       ]
-    },
-    {
-      "item": "oscal-implementation-common:assembly:authorized-privilege#title",
-      "definition": "oscal-implementation-common:assembly:authorized-privilege",
-      "part": "title",
-      "generic": [],
-      "clashes": [
-        "name-field:oscal-implementation-common:assembly:authorized-privilege#title"
-      ],
-      "words": [
-        "title"
-      ],
-      "candidates": [
-        {
-          "docbook": "title",
-          "answer": {
-            "proposal": "name-fields-title"
-          }
-        }
-      ],
-      "proposals": [
-        "name-fields-title"
-      ],
-      "findings": []
     },
     {
       "item": "oscal-implementation-common:assembly:implementation-status",
@@ -1058,6 +1039,7 @@
       "definition": "oscal-implementation-common:assembly:protocol",
       "part": null,
       "generic": [
+        "general.named-assembly",
         "general.flat-records",
         "general.assembly-entry"
       ],
@@ -1077,30 +1059,6 @@
       "findings": [
         "system-description"
       ]
-    },
-    {
-      "item": "oscal-implementation-common:assembly:protocol#title",
-      "definition": "oscal-implementation-common:assembly:protocol",
-      "part": "title",
-      "generic": [],
-      "clashes": [
-        "name-field:oscal-implementation-common:assembly:protocol#title"
-      ],
-      "words": [
-        "title"
-      ],
-      "candidates": [
-        {
-          "docbook": "title",
-          "answer": {
-            "proposal": "name-fields-title"
-          }
-        }
-      ],
-      "proposals": [
-        "name-fields-title"
-      ],
-      "findings": []
     },
     {
       "item": "oscal-implementation-common:assembly:set-parameter",
@@ -1164,7 +1122,9 @@
       "generic": [
         "general.named-assembly"
       ],
-      "clashes": [],
+      "clashes": [
+        "order:oscal-implementation-common:assembly:system-component"
+      ],
       "words": [
         "system",
         "component"
@@ -1199,10 +1159,13 @@
       "part": null,
       "generic": [
         "general.named-assembly",
+        "general.sectioning-assembly",
         "general.flat-records",
         "general.assembly-entry"
       ],
-      "clashes": [],
+      "clashes": [
+        "order:oscal-implementation-common:assembly:system-user"
+      ],
       "words": [
         "system",
         "user"
@@ -1222,30 +1185,6 @@
       "findings": [
         "system-description"
       ]
-    },
-    {
-      "item": "oscal-implementation-common:assembly:system-user#title",
-      "definition": "oscal-implementation-common:assembly:system-user",
-      "part": "title",
-      "generic": [],
-      "clashes": [
-        "name-field:oscal-implementation-common:assembly:system-user#title"
-      ],
-      "words": [
-        "title"
-      ],
-      "candidates": [
-        {
-          "docbook": "title",
-          "answer": {
-            "proposal": "name-fields-title"
-          }
-        }
-      ],
-      "proposals": [
-        "name-fields-title"
-      ],
-      "findings": []
     },
     {
       "item": "oscal-metadata:assembly:action",
@@ -1417,30 +1356,6 @@
       ]
     },
     {
-      "item": "oscal-metadata:assembly:back-matter/assembly:resource#title",
-      "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
-      "part": "title",
-      "generic": [],
-      "clashes": [
-        "placement:oscal-metadata:assembly:back-matter/assembly:resource#title"
-      ],
-      "words": [
-        "title"
-      ],
-      "candidates": [
-        {
-          "docbook": "title",
-          "answer": {
-            "proposal": "resource-title"
-          }
-        }
-      ],
-      "proposals": [
-        "resource-title"
-      ],
-      "findings": []
-    },
-    {
       "item": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:citation",
       "definition": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:citation",
       "part": null,
@@ -1563,6 +1478,7 @@
       "definition": "oscal-metadata:assembly:metadata/assembly:location",
       "part": null,
       "generic": [
+        "general.named-assembly",
         "general.flat-records",
         "general.assembly-entry"
       ],
@@ -1575,30 +1491,6 @@
       "findings": [
         "shared-objects"
       ]
-    },
-    {
-      "item": "oscal-metadata:assembly:metadata/assembly:location#title",
-      "definition": "oscal-metadata:assembly:metadata/assembly:location",
-      "part": "title",
-      "generic": [],
-      "clashes": [
-        "name-field:oscal-metadata:assembly:metadata/assembly:location#title"
-      ],
-      "words": [
-        "title"
-      ],
-      "candidates": [
-        {
-          "docbook": "title",
-          "answer": {
-            "proposal": "name-fields-title"
-          }
-        }
-      ],
-      "proposals": [
-        "name-fields-title"
-      ],
-      "findings": []
     },
     {
       "item": "oscal-metadata:assembly:metadata/assembly:party",
@@ -1624,6 +1516,7 @@
       "definition": "oscal-metadata:assembly:metadata/assembly:revision",
       "part": null,
       "generic": [
+        "general.named-assembly",
         "general.flat-records",
         "general.assembly-entry"
       ],
@@ -1641,30 +1534,6 @@
       ],
       "proposals": [
         "revision-revision"
-      ],
-      "findings": []
-    },
-    {
-      "item": "oscal-metadata:assembly:metadata/assembly:revision#title",
-      "definition": "oscal-metadata:assembly:metadata/assembly:revision",
-      "part": "title",
-      "generic": [],
-      "clashes": [
-        "name-field:oscal-metadata:assembly:metadata/assembly:revision#title"
-      ],
-      "words": [
-        "title"
-      ],
-      "candidates": [
-        {
-          "docbook": "title",
-          "answer": {
-            "proposal": "name-fields-title"
-          }
-        }
-      ],
-      "proposals": [
-        "name-fields-title"
       ],
       "findings": []
     },
@@ -2192,6 +2061,7 @@
     {
       "id": "metadata-info",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "definition": "oscal-metadata:assembly:metadata",
@@ -2338,6 +2208,7 @@
     {
       "id": "document-id-biblioid",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "definition": "oscal-metadata:assembly:metadata",
@@ -2404,6 +2275,7 @@
     {
       "id": "predecessor-replaces",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "allowedValues": "oscal-metadata-link-rel-values",
@@ -2474,6 +2346,7 @@
     {
       "id": "successor-isreplacedby",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "allowedValues": "oscal-metadata-link-rel-values",
@@ -2544,6 +2417,7 @@
     {
       "id": "revision-revision",
       "status": "proposed",
+      "foundBySearch": true,
       "oscal": [
         {
           "definition": "oscal-metadata:assembly:metadata/assembly:revision",
@@ -2631,6 +2505,7 @@
     {
       "id": "creator-author",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "allowedValues": "oscal-metadata-responsible-party-role-ids",
@@ -2705,6 +2580,7 @@
     {
       "id": "prepared-by-othercredit",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "allowedValues": "oscal-metadata-responsible-party-role-ids",
@@ -2781,6 +2657,7 @@
     {
       "id": "party-person",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "allowedValues": "oscal-metadata-party-type-values",
@@ -2859,6 +2736,7 @@
     {
       "id": "party-organization",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "allowedValues": "oscal-metadata-party-type-values",
@@ -2932,6 +2810,7 @@
     {
       "id": "system-description-abstract",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "definition": "oscal-ssp:assembly:system-characteristics",
@@ -3009,6 +2888,7 @@
     {
       "id": "keywords-keywordset",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "allowedValues": "oscal-metadata-prop-name-values",
@@ -3078,6 +2958,7 @@
     {
       "id": "uri-identifiers",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "definition": "oscal-metadata:assembly:property",
@@ -3157,7 +3038,8 @@
     },
     {
       "id": "protocol-name-systemitem",
-      "status": "proposed",
+      "status": "accepted",
+      "foundBySearch": true,
       "oscal": [
         {
           "definition": "oscal-implementation-common:assembly:protocol",
@@ -3215,6 +3097,7 @@
     {
       "id": "ip-address-props",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "allowedValues": "oscal-component-interconnection-service-software-system-prop-name-values",
@@ -3294,6 +3177,7 @@
     {
       "id": "fqdn-props",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "allowedValues": "oscal-component-interconnection-service-software-system-prop-name-values",
@@ -3365,6 +3249,7 @@
     {
       "id": "resource-cited-work",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "allowedValues": "oscal-back-matter-resource-prop-type-values",
@@ -3502,6 +3387,7 @@
     {
       "id": "resource-image",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "allowedValues": "oscal-back-matter-resource-prop-type-values",
@@ -3572,6 +3458,7 @@
     {
       "id": "resource-supporting",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "allowedValues": "oscal-back-matter-resource-prop-type-values",
@@ -3677,7 +3564,8 @@
     },
     {
       "id": "resource-title",
-      "status": "proposed",
+      "status": "accepted",
+      "foundBySearch": true,
       "oscal": [
         {
           "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
@@ -3729,6 +3617,7 @@
     {
       "id": "citation-bibliomixed",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "definition": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:citation",
@@ -3798,6 +3687,7 @@
     {
       "id": "diagram-figure",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "definition": "oscal-ssp:assembly:diagram",
@@ -3879,6 +3769,7 @@
     {
       "id": "address-address",
       "status": "proposed",
+      "foundBySearch": true,
       "oscal": [
         {
           "definition": "oscal-metadata:assembly:address",
@@ -3958,6 +3849,7 @@
     {
       "id": "link-link",
       "status": "proposed",
+      "foundBySearch": true,
       "oscal": [
         {
           "definition": "oscal-metadata:assembly:link",
@@ -4000,7 +3892,8 @@
     },
     {
       "id": "name-fields-title",
-      "status": "proposed",
+      "status": "accepted",
+      "foundBySearch": true,
       "oscal": [
         {
           "definition": "oscal-implementation-common:assembly:protocol",
@@ -4078,6 +3971,7 @@
     {
       "id": "machine-reference-title",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "described": "machine-oriented",
@@ -4233,6 +4127,7 @@
     {
       "id": "human-reference-value",
       "status": "proposed",
+      "foundBySearch": false,
       "oscal": [
         {
           "described": "human-oriented",

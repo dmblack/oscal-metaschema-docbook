@@ -211,6 +211,48 @@
       "definition": "oscal-ssp:assembly:system-implementation/assembly:leveraged-authorization",
       "field": "title",
       "kind": "semantic"
+    },
+    {
+      "definition": "oscal-component-definition:assembly:defined-component",
+      "field": "title",
+      "kind": "semantic",
+      "review": "name-fields-title",
+      "why": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title."
+    },
+    {
+      "definition": "oscal-implementation-common:assembly:protocol",
+      "field": "title",
+      "kind": "semantic",
+      "review": "name-fields-title",
+      "why": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title."
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata/assembly:location",
+      "field": "title",
+      "kind": "semantic",
+      "review": "name-fields-title",
+      "why": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title."
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata/assembly:revision",
+      "field": "title",
+      "kind": "semantic",
+      "review": "name-fields-title",
+      "why": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title."
+    },
+    {
+      "definition": "oscal-implementation-common:assembly:authorized-privilege",
+      "field": "title",
+      "kind": "semantic",
+      "review": "name-fields-title",
+      "why": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title."
+    },
+    {
+      "definition": "oscal-implementation-common:assembly:system-user",
+      "field": "title",
+      "kind": "semantic",
+      "review": "name-fields-title",
+      "why": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title."
     }
   ],
   "matches": [
@@ -300,6 +342,28 @@
       "class": "uri",
       "register": "mapping.native-docbook",
       "why": "An identifier for a document: a URL-based pointer to the resource."
+    },
+    {
+      "id": "match.resource-title",
+      "kind": "semantic",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+      "member": "title",
+      "docbook": "title",
+      "register": "mapping.native-docbook",
+      "review": "resource-title",
+      "why": "A name given to the resource, for display, as its bibliography entry's title. Accepted from the reverse review (resource-title), 28 December 2026."
+    },
+    {
+      "id": "match.protocol-name",
+      "kind": "semantic",
+      "definition": "oscal-implementation-common:assembly:protocol",
+      "flag": "name",
+      "docbook": "systemitem",
+      "class": "protocol",
+      "value": true,
+      "register": "mapping.scalar-elements",
+      "review": "protocol-name-systemitem",
+      "why": "The protocol's IANA service name, printed as its entry's value in a systemitem of class protocol. Accepted from the reverse review (protocol-name-systemitem), 28 December 2026."
     }
   ],
   "noMatch": [

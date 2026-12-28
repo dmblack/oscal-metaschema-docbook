@@ -6,38 +6,6 @@
       "note": "An abstract holds paragraphs only. A description with a heading, list, quote, code block or table outside a paragraph needs a decision (oscal-docbook mapping.md, Needed before implementation)."
     },
     {
-      "id": "name-field:oscal-component-definition:assembly:defined-component#title",
-      "note": "Check whether NIST's description makes this field the object's human-readable name (oscal-docbook mapping.md, Name fields).",
-      "provisional": {
-        "nameField": true,
-        "why": "NIST's description reads as the object's human-readable name, the test oscal-docbook's mapping.md gives for name fields. As in the native-mapping preview of 27 December 2026."
-      }
-    },
-    {
-      "id": "name-field:oscal-implementation-common:assembly:authorized-privilege#title",
-      "note": "Check whether NIST's description makes this field the object's human-readable name (oscal-docbook mapping.md, Name fields)."
-    },
-    {
-      "id": "name-field:oscal-implementation-common:assembly:protocol#title",
-      "note": "Check whether NIST's description makes this field the object's human-readable name (oscal-docbook mapping.md, Name fields)."
-    },
-    {
-      "id": "name-field:oscal-implementation-common:assembly:system-user#title",
-      "note": "Check whether NIST's description makes this field the object's human-readable name (oscal-docbook mapping.md, Name fields).",
-      "provisional": {
-        "nameField": true,
-        "why": "NIST's description reads as the object's human-readable name, the test oscal-docbook's mapping.md gives for name fields. As in the native-mapping preview of 27 December 2026."
-      }
-    },
-    {
-      "id": "name-field:oscal-metadata:assembly:metadata/assembly:location#title",
-      "note": "Check whether NIST's description makes this field the object's human-readable name (oscal-docbook mapping.md, Name fields)."
-    },
-    {
-      "id": "name-field:oscal-metadata:assembly:metadata/assembly:revision#title",
-      "note": "Check whether NIST's description makes this field the object's human-readable name (oscal-docbook mapping.md, Name fields)."
-    },
-    {
       "id": "order:oscal-component-definition:assembly:capability",
       "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided.",
       "provisional": {
@@ -59,6 +27,22 @@
       "provisional": {
         "wrap": "section",
         "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+      }
+    },
+    {
+      "id": "order:oscal-implementation-common:assembly:system-component",
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided.",
+      "provisional": {
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model, as for the other order clashes. Raised on 28 December 2026 when the reverse review's name-fields-title proposal was accepted: protocols and authorized privileges can now print as sections."
+      }
+    },
+    {
+      "id": "order:oscal-implementation-common:assembly:system-user",
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided.",
+      "provisional": {
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model, as for the other order clashes. Raised on 28 December 2026 when the reverse review's name-fields-title proposal was accepted: protocols and authorized privileges can now print as sections."
       }
     },
     {
@@ -94,19 +78,6 @@
       }
     },
     {
-      "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#hashes",
-      "note": "The resource's other members: a biblioentry holds only bibliographic elements, so this member needs one (oscal-docbook mapping.md, Needed before implementation)."
-    },
-    {
-      "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#@media-type",
-      "note": "The resource's other members: a biblioentry holds only bibliographic elements, so this member needs one (oscal-docbook mapping.md, Needed before implementation).",
-      "provisional": {
-        "element": "bibliomisc",
-        "label": "formalName",
-        "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026."
-      }
-    },
-    {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#base64",
       "note": "Waits on preserve.base64: how embedded attachments are represented is still to decide."
     },
@@ -132,12 +103,17 @@
       "note": "The resource's other members: a biblioentry holds only bibliographic elements, so this member needs one (oscal-docbook mapping.md, Needed before implementation)."
     },
     {
-      "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#title",
+      "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#@media-type",
       "note": "The resource's other members: a biblioentry holds only bibliographic elements, so this member needs one (oscal-docbook mapping.md, Needed before implementation).",
       "provisional": {
-        "element": "title",
-        "why": "DocBook allows title in a bibliography entry, and NIST describes the field as a name given to the resource. As in the native-mapping preview of 27 December 2026."
+        "element": "bibliomisc",
+        "label": "formalName",
+        "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026."
       }
+    },
+    {
+      "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#hashes",
+      "note": "The resource's other members: a biblioentry holds only bibliographic elements, so this member needs one (oscal-docbook mapping.md, Needed before implementation)."
     }
   ]
 }

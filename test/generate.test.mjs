@@ -60,7 +60,7 @@ test('the committed mappings are current', async () => {
 })
 
 test('a provisional treatment DocBook does not allow is rejected', async () => {
-  const id = 'placement:oscal-metadata:assembly:back-matter/assembly:resource#title'
+  const id = 'placement:oscal-metadata:assembly:back-matter/assembly:resource#props'
   const open = new Map([[id, { id, provisional: { element: 'variablelist', why: 'test' } }]])
   await assert.rejects(async () => buildMapping({ facts: await load('component'), schema, decisions, open, release: release.release, model: 'component' }), /biblioentry cannot contain variablelist/u)
 })
@@ -154,4 +154,25 @@ test('review: false claims, unanswered candidates and uncovered items are proble
     'lexical candidate parameter for oscal-implementation-common:assembly:set-parameter is not answered',
     'oscal-metadata:assembly:metadata/assembly:role is in scope but has no proposal and no recorded finding',
   ]) assert.ok(problems.some((p) => p.includes(expected)), `${expected}\n${problems.join('\n')}`)
+})
+
+test('a value match keeps the entry and changes only the value element', async () => {
+  const { mapping } = buildMapping({ facts: await load('ssp'), schema, decisions, release: release.release, model: 'ssp' })
+  const protocol = mapping.definitions.find((d) => d.id === 'oscal-implementation-common:assembly:protocol')
+  const name = protocol.flags.find((f) => f.name === 'name')
+  assert.equal(name.as, 'entry')
+  assert.deepEqual(name.value, { element: 'systemitem', class: 'protocol', rule: 'match.protocol-name' })
+  assert.ok(protocol.treatments.some((t) => t.element === 'section' && t.title?.member === 'title'))
+})
+
+test('review: an accepted proposal must be found by the search and leave nothing over', async () => {
+  const facts = await load('ssp')
+  const { mapping } = buildMapping({ facts, schema, decisions, release: release.release, model: 'ssp' })
+  const changed = structuredClone(review)
+  changed.proposals.find((p) => p.id === 'metadata-info').status = 'accepted'
+  changed.proposals.find((p) => p.id === 'address-address').status = 'accepted'
+  const { problems } = buildReview({ facts, schema, titlePages, mapping, review: changed, decisions })
+  assert.ok(problems.some((p) => p.includes('metadata-info: accepted, but info was not found by the name search')), problems.join('\n'))
+  assert.ok(problems.some((p) => p.includes('address-address: accepted, but its preservation answer is not yes')), problems.join('\n'))
+  assert.ok(!problems.some((p) => p.includes('address-address: accepted, but address was not found')), problems.join('\n'))
 })

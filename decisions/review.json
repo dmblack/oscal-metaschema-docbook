@@ -1,5 +1,10 @@
 {
   "about": "The reverse review: DocBook's vocabulary and structure read back against OSCAL, for every definition the mapping leaves on a generic convention or in a clash. Proposals are recorded here with an answer to each compatibility question, and change no mapping until a person accepts one and records it in decisions.json. Notes are recorded statements; each allows, disallows, printed or notPrinted claim is checked by the generator against the pinned DocBook schema or DocBook XSL title-page specification.",
+  "acceptance": {
+    "rule": "found-by-search",
+    "decided": "2026-12-28",
+    "text": "A proposal is accepted only when its DocBook element or attribute value was found by the generator's name search for one of its OSCAL targets, and it fits with nothing left over. Proposals that need a person's review, because no candidate was computed or because parts of the OSCAL content still need a place, stay proposed."
+  },
   "classes": [
     { "pattern": "db.divisions", "why": "What a book divides into." },
     { "pattern": "db.components", "why": "What a book or part is made of; article is one." },
@@ -234,7 +239,7 @@
     },
     {
       "id": "protocol-name-systemitem",
-      "status": "proposed",
+      "status": "accepted",
       "oscal": [{ "definition": "oscal-implementation-common:assembly:protocol", "flag": "name" }],
       "docbook": { "element": "systemitem", "attribute": "class", "value": "protocol" },
       "answers": {
@@ -325,7 +330,7 @@
     },
     {
       "id": "resource-title",
-      "status": "proposed",
+      "status": "accepted",
       "oscal": [{ "definition": "oscal-metadata:assembly:back-matter/assembly:resource", "member": "title" }],
       "docbook": { "element": "title", "in": "biblioentry" },
       "answers": {
@@ -396,7 +401,7 @@
     },
     {
       "id": "name-fields-title",
-      "status": "proposed",
+      "status": "accepted",
       "oscal": [
         { "definition": "oscal-component-definition:assembly:defined-component", "member": "title" },
         { "definition": "oscal-implementation-common:assembly:protocol", "member": "title" },

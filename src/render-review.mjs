@@ -35,6 +35,7 @@ export function renderReview(review) {
   out.push(`| DocBook XSL title pages | DocBook XSL ${review.inputs.docbookXsl.version} ${code('fo/titlepage.templates.xml')}, sha256 ${code(review.inputs.docbookXsl.sha256.slice(0, 16))}… |`)
   out.push(`| Recorded review | ${code('decisions/review.json')}, sha256 ${code(review.inputs.review.sha256.slice(0, 16))}… |`, '')
   out.push('## Principle', '', `> ${review.principle}`, '')
+  if (review.acceptance) out.push(`**Acceptance (${review.acceptance.decided}).** ${review.acceptance.text}`, '')
   out.push('Each proposal answers five compatibility questions:', '')
   for (const item of review.questions) out.push(`- **${item.id}.** ${item.question} ${item.why}`)
   out.push('')
@@ -69,7 +70,7 @@ export function renderReview(review) {
   out.push('## Proposals', '')
   for (const p of review.proposals) {
     const d = p.docbook
-    out.push(`### ${code(p.id)} (${p.status})`, '')
+    out.push(`### ${code(p.id)} (${p.status})`, '', p.foundBySearch ? 'Found by the name search.' : 'Not found by the name search: a reviewer\'s pairing.', '')
     out.push(`**DocBook:** ${code(d.attribute ? `${d.element} ${d.attribute}="${d.value}"` : d.element)}${d.in ? ` in ${code(d.in)}` : ''}: ${quote(d.definition)}`, '')
     out.push('**OSCAL:**', '')
     for (const t of p.oscal) {
