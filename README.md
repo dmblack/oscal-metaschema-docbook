@@ -104,6 +104,11 @@ A proposal is `proposed`, `accepted` or `rejected`. Nothing in the review change
 
 The review is not part of the published package, which carries only the mappings.
 
+## Design notes
+
+- [docs/layers.md](docs/layers.md): the proposed three-layer mapping (computed, standards, human-in-the-loop) with a generic fallback, and per-entry SSSOM records. Proposed, not built.
+- [docs/standards-survey.md](docs/standards-survey.md): what other publishing and mapping practice does, with sources, and a retrospective.
+
 ## Inputs
 
 [sources.lock.json](sources.lock.json) pins every input:
