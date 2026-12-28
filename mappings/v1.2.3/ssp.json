@@ -12,7 +12,10 @@
       "sha256": "93e9d4a35a423488c909b97d3e43a9e7f5c7a3ca1320d8287d80de06c1de35d5"
     },
     "decisions": {
-      "sha256": "906055ed9c5a8a711f10cfebbae40a1b4a237ea8ef9e7f6a9d094a59f5b44028"
+      "sha256": "906055ed9c5a8a711f10cfebbae40a1b4a237ea8ef9e7f6a9d094a59f5b44028",
+      "open": {
+        "sha256": "29292abf256c053df3df431835ba75d4d858357b40f8279e06a1c1cc7de2f4bd"
+      }
     },
     "generator": [
       {
@@ -25,21 +28,22 @@
       },
       {
         "path": "src/mapping.mjs",
-        "sha256": "d7951418a8ffbc625280b53c06b12b64bac6324e510aaead6348c1d3f1020235"
+        "sha256": "0a0e9d4349896ac40921ad6834c38e01fe5ccddc086ee21443108630529343d2"
       },
       {
         "path": "src/render.mjs",
-        "sha256": "a502519ac017a4a72e4679b91f2dde2ba9c0df395727d44bae2aee1bddb772eb"
+        "sha256": "9b3e937f29e988855344c391553047d202f7655963c7cc394270abd3efe92ba0"
       },
       {
         "path": "scripts/generate.mjs",
-        "sha256": "19a1a8a5555d9c5a75dcd4c9fff380a61a0f222217c5ee3015b699c5c99d533e"
+        "sha256": "d649ba22522cbce0b34b4f51bc2302bb6b2d7373683ae3af9e278537661802e5"
       }
     ]
   },
   "release": "v1.2.3",
   "model": "ssp",
   "root": "oscal-ssp:assembly:system-security-plan",
+  "rootKey": "system-security-plan",
   "counts": {
     "assemblies": 49,
     "definitions": 184,
@@ -128,6 +132,12 @@
             "rule": "general.scalar"
           },
           "rule": "general.scalar-entry"
+        }
+      ],
+      "clashes": [
+        {
+          "id": "name-field:oscal-implementation-common:assembly:authorized-privilege#title",
+          "kind": "name-field"
         }
       ]
     },
@@ -594,6 +604,12 @@
           "max": "unbounded",
           "as": "assembly"
         }
+      ],
+      "clashes": [
+        {
+          "id": "name-field:oscal-implementation-common:assembly:protocol#title",
+          "kind": "name-field"
+        }
       ]
     },
     {
@@ -941,6 +957,15 @@
       "description": "A type of user that interacts with the system based on an associated role.",
       "treatments": [
         {
+          "when": "name-field-present",
+          "element": "section",
+          "title": {
+            "member": "title"
+          },
+          "rule": "general.named-assembly",
+          "provisional": "name-field:oscal-implementation-common:assembly:system-user#title"
+        },
+        {
           "when": "repeated-and-flat",
           "element": "seglistitem",
           "rule": "general.flat-records"
@@ -1121,6 +1146,16 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
           },
           "rule": "general.multiline-entry"
+        }
+      ],
+      "clashes": [
+        {
+          "id": "name-field:oscal-implementation-common:assembly:system-user#title",
+          "kind": "name-field",
+          "provisional": {
+            "nameField": true,
+            "why": "NIST's description reads as the object's human-readable name, the test oscal-docbook's mapping.md gives for name fields. As in the native-mapping preview of 27 December 2026."
+          }
         }
       ]
     },
@@ -1487,7 +1522,18 @@
             "markup": "inline",
             "rule": "general.markup-line"
           },
-          "rule": "general.scalar-entry"
+          "rule": "general.scalar-entry",
+          "clashes": [
+            {
+              "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#title",
+              "kind": "placement",
+              "container": "biblioentry",
+              "provisional": {
+                "element": "title",
+                "why": "DocBook allows title in a bibliography entry, and NIST describes the field as a name given to the resource. As in the native-mapping preview of 27 December 2026."
+              }
+            }
+          ]
         },
         {
           "name": "description",
@@ -1507,7 +1553,16 @@
             "element": "para",
             "markup": "blocks",
             "rule": "general.multiline-entry"
-          }
+          },
+          "clashes": [
+            {
+              "id": "content:oscal-metadata:assembly:back-matter/assembly:resource#description",
+              "kind": "content",
+              "allowed": [
+                "para"
+              ]
+            }
+          ]
         },
         {
           "name": "prop",
@@ -1518,7 +1573,19 @@
           "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
           "min": 0,
           "max": "unbounded",
-          "as": "assembly"
+          "as": "assembly",
+          "clashes": [
+            {
+              "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#props",
+              "kind": "placement",
+              "container": "biblioentry",
+              "provisional": {
+                "element": "bibliomisc",
+                "label": "formalName",
+                "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026."
+              }
+            }
+          ]
         },
         {
           "name": "document-id",
@@ -1530,6 +1597,7 @@
           "min": 0,
           "max": "unbounded",
           "datatype": "string",
+          "jsonValueKey": "identifier",
           "inXml": "WRAPPED",
           "as": "entry",
           "term": {
@@ -1557,7 +1625,14 @@
               "rule": "general.scalar-entry"
             }
           ],
-          "rule": "general.scalar-entry"
+          "rule": "general.scalar-entry",
+          "clashes": [
+            {
+              "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#document-ids",
+              "kind": "placement",
+              "container": "biblioentry"
+            }
+          ]
         },
         {
           "name": "citation",
@@ -1568,7 +1643,14 @@
           "description": "An optional citation consisting of end note text using structured markup.",
           "min": 0,
           "max": 1,
-          "as": "assembly"
+          "as": "assembly",
+          "clashes": [
+            {
+              "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#citation",
+              "kind": "placement",
+              "container": "biblioentry"
+            }
+          ]
         },
         {
           "name": "rlink",
@@ -1591,6 +1673,7 @@
           "min": 0,
           "max": 1,
           "datatype": "base64",
+          "jsonValueKey": "value",
           "inXml": "WRAPPED",
           "as": "entry",
           "term": {
@@ -1633,7 +1716,14 @@
               "rule": "general.scalar-entry"
             }
           ],
-          "rule": "general.scalar-entry"
+          "rule": "general.scalar-entry",
+          "clashes": [
+            {
+              "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#base64",
+              "kind": "placement",
+              "container": "biblioentry"
+            }
+          ]
         },
         {
           "name": "remarks",
@@ -1659,7 +1749,14 @@
             "closest": "note, remark",
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
           },
-          "rule": "general.multiline-entry"
+          "rule": "general.multiline-entry",
+          "clashes": [
+            {
+              "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#remarks",
+              "kind": "placement",
+              "container": "biblioentry"
+            }
+          ]
         }
       ]
     },
@@ -1748,6 +1845,11 @@
           "as": "element",
           "element": "biblioid",
           "class": "uri",
+          "value": {
+            "element": "link",
+            "attribute": "xlink:href",
+            "rule": "general.uri"
+          },
           "rule": "match.resource-uri"
         },
         {
@@ -1764,7 +1866,19 @@
             "role": "string",
             "rule": "general.scalar"
           },
-          "rule": "general.scalar-entry"
+          "rule": "general.scalar-entry",
+          "clashes": [
+            {
+              "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#@media-type",
+              "kind": "placement",
+              "container": "biblioentry",
+              "provisional": {
+                "element": "bibliomisc",
+                "label": "formalName",
+                "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026."
+              }
+            }
+          ]
         }
       ],
       "members": [
@@ -1778,6 +1892,7 @@
           "min": 0,
           "max": "unbounded",
           "datatype": "string",
+          "jsonValueKey": "value",
           "inXml": "WRAPPED",
           "as": "entry",
           "term": {
@@ -1805,7 +1920,14 @@
               "rule": "general.scalar-entry"
             }
           ],
-          "rule": "general.scalar-entry"
+          "rule": "general.scalar-entry",
+          "clashes": [
+            {
+              "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#hashes",
+              "kind": "placement",
+              "container": "biblioentry"
+            }
+          ]
         }
       ]
     },
@@ -2094,6 +2216,7 @@
           "min": 0,
           "max": "unbounded",
           "datatype": "string",
+          "jsonValueKey": "identifier",
           "inXml": "WRAPPED",
           "as": "entry",
           "term": {
@@ -2226,6 +2349,16 @@
           },
           "rule": "general.multiline-entry"
         }
+      ],
+      "clashes": [
+        {
+          "id": "order:oscal-metadata:assembly:metadata",
+          "kind": "order",
+          "provisional": {
+            "wrap": "section",
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+          }
+        }
       ]
     },
     {
@@ -2325,6 +2458,7 @@
           "min": 0,
           "max": "unbounded",
           "datatype": "string",
+          "jsonValueKey": "number",
           "inXml": "WRAPPED",
           "as": "entry",
           "term": {
@@ -2423,6 +2557,12 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
           },
           "rule": "general.multiline-entry"
+        }
+      ],
+      "clashes": [
+        {
+          "id": "name-field:oscal-metadata:assembly:metadata/assembly:location#title",
+          "kind": "name-field"
         }
       ]
     },
@@ -2536,6 +2676,7 @@
           "min": 0,
           "max": "unbounded",
           "datatype": "string",
+          "jsonValueKey": "id",
           "inXml": "WRAPPED",
           "as": "entry",
           "term": {
@@ -2619,6 +2760,7 @@
           "min": 0,
           "max": "unbounded",
           "datatype": "string",
+          "jsonValueKey": "number",
           "inXml": "WRAPPED",
           "as": "entry",
           "term": {
@@ -2934,6 +3076,12 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
           },
           "rule": "general.multiline-entry"
+        }
+      ],
+      "clashes": [
+        {
+          "id": "name-field:oscal-metadata:assembly:metadata/assembly:revision#title",
+          "kind": "name-field"
         }
       ]
     },
@@ -5329,6 +5477,7 @@
           "min": 1,
           "max": "unbounded",
           "datatype": "string",
+          "jsonValueKey": "id",
           "inXml": "WRAPPED",
           "as": "entry",
           "term": {
@@ -5593,6 +5742,16 @@
           },
           "rule": "general.multiline-entry"
         }
+      ],
+      "clashes": [
+        {
+          "id": "order:oscal-ssp:assembly:system-characteristics",
+          "kind": "order",
+          "provisional": {
+            "wrap": "section",
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+          }
+        }
       ]
     },
     {
@@ -5703,6 +5862,16 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
           },
           "rule": "general.multiline-entry"
+        }
+      ],
+      "clashes": [
+        {
+          "id": "order:oscal-ssp:assembly:system-implementation",
+          "kind": "order",
+          "provisional": {
+            "wrap": "section",
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+          }
         }
       ]
     },
@@ -6089,6 +6258,7 @@
           "min": 0,
           "max": "unbounded",
           "datatype": "string",
+          "jsonValueKey": "id",
           "inXml": "WRAPPED",
           "as": "entry",
           "term": {
@@ -6192,6 +6362,16 @@
           "min": 0,
           "max": 1,
           "as": "assembly"
+        }
+      ],
+      "clashes": [
+        {
+          "id": "order:oscal-ssp:assembly:system-security-plan",
+          "kind": "order",
+          "provisional": {
+            "wrap": "section",
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+          }
         }
       ]
     }
@@ -6383,7 +6563,10 @@
       "kind": "content",
       "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
       "part": "description",
-      "detail": "abstract cannot contain bridgehead, itemizedlist, orderedlist, blockquote, programlisting, informaltable, which markup-multiline can render"
+      "detail": "abstract cannot contain bridgehead, itemizedlist, orderedlist, blockquote, programlisting, informaltable, which markup-multiline can render",
+      "allowed": [
+        "para"
+      ]
     },
     {
       "id": "name-field:oscal-implementation-common:assembly:authorized-privilege#title",
@@ -6404,7 +6587,11 @@
       "kind": "name-field",
       "definition": "oscal-implementation-common:assembly:system-user",
       "part": "title",
-      "detail": "Has a title field, not yet decided as a name field: NIST describes it as \"A name given to the user, which may be used by a tool for display and navigation.\""
+      "detail": "Has a title field, not yet decided as a name field: NIST describes it as \"A name given to the user, which may be used by a tool for display and navigation.\"",
+      "provisional": {
+        "nameField": true,
+        "why": "NIST's description reads as the object's human-readable name, the test oscal-docbook's mapping.md gives for name fields. As in the native-mapping preview of 27 December 2026."
+      }
     },
     {
       "id": "name-field:oscal-metadata:assembly:metadata/assembly:location#title",
@@ -6424,81 +6611,119 @@
       "id": "order:oscal-metadata:assembly:metadata",
       "kind": "order",
       "definition": "oscal-metadata:assembly:metadata",
-      "detail": "NIST's model order puts locations, parties, responsible-parties, actions, remarks after roles, which can print as a section; DocBook places a section's blocks before its subsections"
+      "detail": "NIST's model order puts locations, parties, responsible-parties, actions, remarks after roles, which can print as a section; DocBook places a section's blocks before its subsections",
+      "provisional": {
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+      }
     },
     {
       "id": "order:oscal-ssp:assembly:system-characteristics",
       "kind": "order",
       "definition": "oscal-ssp:assembly:system-characteristics",
-      "detail": "NIST's model order puts security-impact-level, status, authorization-boundary, network-architecture, data-flow, responsible-parties, remarks after system-information, which can print as a section; DocBook places a section's blocks before its subsections"
+      "detail": "NIST's model order puts security-impact-level, status, authorization-boundary, network-architecture, data-flow, responsible-parties, remarks after system-information, which can print as a section; DocBook places a section's blocks before its subsections",
+      "provisional": {
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+      }
     },
     {
       "id": "order:oscal-ssp:assembly:system-implementation",
       "kind": "order",
       "definition": "oscal-ssp:assembly:system-implementation",
-      "detail": "NIST's model order puts users, inventory-items, remarks after leveraged-authorizations, which can print as a section; DocBook places a section's blocks before its subsections"
+      "detail": "NIST's model order puts users, inventory-items, remarks after leveraged-authorizations, which can print as a section; DocBook places a section's blocks before its subsections",
+      "provisional": {
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+      }
     },
     {
       "id": "order:oscal-ssp:assembly:system-security-plan",
       "kind": "order",
       "definition": "oscal-ssp:assembly:system-security-plan",
-      "detail": "NIST's model order puts import-profile after metadata, which can print as a section; DocBook places a section's blocks before its subsections"
+      "detail": "NIST's model order puts import-profile after metadata, which can print as a section; DocBook places a section's blocks before its subsections",
+      "provisional": {
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+      }
     },
     {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#base64",
       "kind": "placement",
       "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
       "part": "base64",
-      "detail": "biblioentry cannot contain variablelist"
+      "detail": "biblioentry cannot contain variablelist",
+      "container": "biblioentry"
     },
     {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#citation",
       "kind": "placement",
       "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
       "part": "citation",
-      "detail": "biblioentry cannot contain variablelist"
+      "detail": "biblioentry cannot contain variablelist",
+      "container": "biblioentry"
     },
     {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#document-ids",
       "kind": "placement",
       "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
       "part": "document-ids",
-      "detail": "biblioentry cannot contain variablelist"
+      "detail": "biblioentry cannot contain variablelist",
+      "container": "biblioentry"
     },
     {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#props",
       "kind": "placement",
       "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
       "part": "props",
-      "detail": "biblioentry cannot contain segmentedlist"
+      "detail": "biblioentry cannot contain segmentedlist",
+      "container": "biblioentry",
+      "provisional": {
+        "element": "bibliomisc",
+        "label": "formalName",
+        "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026."
+      }
     },
     {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#remarks",
       "kind": "placement",
       "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
       "part": "remarks",
-      "detail": "biblioentry cannot contain variablelist"
+      "detail": "biblioentry cannot contain variablelist",
+      "container": "biblioentry"
     },
     {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#title",
       "kind": "placement",
       "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
       "part": "title",
-      "detail": "biblioentry cannot contain variablelist"
+      "detail": "biblioentry cannot contain variablelist",
+      "container": "biblioentry",
+      "provisional": {
+        "element": "title",
+        "why": "DocBook allows title in a bibliography entry, and NIST describes the field as a name given to the resource. As in the native-mapping preview of 27 December 2026."
+      }
     },
     {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#@media-type",
       "kind": "placement",
       "definition": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink",
       "part": "@media-type",
-      "detail": "biblioentry cannot contain variablelist"
+      "detail": "biblioentry cannot contain variablelist",
+      "container": "biblioentry",
+      "provisional": {
+        "element": "bibliomisc",
+        "label": "formalName",
+        "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026."
+      }
     },
     {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#hashes",
       "kind": "placement",
       "definition": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink",
       "part": "hashes",
-      "detail": "biblioentry cannot contain variablelist"
+      "detail": "biblioentry cannot contain variablelist",
+      "container": "biblioentry"
     }
   ],
   "docbook": [

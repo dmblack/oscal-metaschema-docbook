@@ -80,8 +80,10 @@ export function renderMapping(mapping, open, decisions) {
   out.push('')
 
   out.push('## Open clashes', '', `A clash is a place where the rules and DocBook's schema disagree, or where the rules leave a choice to a person. ${mapping.clashes.length} are open.`, '')
-  out.push('| Kind | Where | What | To decide |', '|---|---|---|---|')
-  for (const c of mapping.clashes) out.push(`| ${c.kind} | ${c.definition ? `[${cell(formalNames.get(c.definition) ?? c.definition)}](#${anchor(c.definition)})` : 'DocBook'}${c.part ? ` ${code(c.part)}` : ''} | ${cell(c.detail)} | ${cell(open.get(c.id)?.note ?? '')} |`)
+  const withProvisional = mapping.clashes.filter((c) => c.provisional).length
+  out.push(`${withProvisional} carry a provisional treatment, so that converted documents can be reviewed. Without one, a converter refuses a document that reaches a placement or order clash, or a content clash with content the element cannot hold; it applies the generated treatment at a name-field clash and reports it as undecided.`, '')
+  out.push('| Kind | Where | What | To decide | Provisional treatment |', '|---|---|---|---|---|')
+  for (const c of mapping.clashes) out.push(`| ${c.kind} | ${c.definition ? `[${cell(formalNames.get(c.definition) ?? c.definition)}](#${anchor(c.definition)})` : 'DocBook'}${c.part ? ` ${code(c.part)}` : ''} | ${cell(c.detail)} | ${cell(open.get(c.id)?.note ?? '')} | ${c.provisional ? cell(provisionalText(c.provisional)) : NONE[c.kind]} |`)
   out.push('')
 
   out.push('## Definitions', '')
@@ -92,7 +94,7 @@ export function renderMapping(mapping, open, decisions) {
     for (const t of d.treatments) {
       const title = t.title?.member ? `its ${code(t.title.member)} field` : t.title?.formalName ? `"${cell(t.title.formalName)}"` : t.term ? `term "${cell(t.term.formalName)}"` : ''
       const element = t.element ? code(t.element) : `carried by its ${code(t.carriedBy)}`
-      out.push(`| ${WHEN[t.when]} | ${element}${t.label ? `, ${code('label')} from ${code(`@${t.label.flag}`)}` : ''} | ${title} | ${code(t.rule)} |`)
+      out.push(`| ${WHEN[t.when]} | ${element}${t.label ? `, ${code('label')} from ${code(`@${t.label.flag}`)}` : ''} | ${title} | ${code(t.rule)}${t.provisional ? ' (provisional name field)' : ''} |`)
     }
     if (d.considered) out.push('', `Considered without a match: ${cell(d.considered.closest)}. ${cell(d.considered.why)}`)
     const parts = [...d.flags.map((f) => ({ ...f, label: `@${f.name}`, card: f.required ? '1' : '0..1' })), ...d.members.map((m) => ({ ...m, label: m.jsonKey, card: `${m.min}..${m.max === 'unbounded' ? 'n' : m.max}` }))]
@@ -113,4 +115,23 @@ export function renderMapping(mapping, open, decisions) {
   out.push('', '## DocBook elements used', '', '| Element | DocBook definition |', '|---|---|')
   for (const e of mapping.docbook) out.push(`| ${code(e.element)} | ${cell(e.documentation ?? '')} |`)
   return `${out.join('\n')}\n`
+}
+
+/** What a converter does at an open clash without a provisional treatment, by kind. */
+const NONE = {
+  placement: 'None: refused',
+  order: 'None: refused',
+  content: 'None: refused when the value holds other blocks',
+  'name-field': 'None: not a name field; reported as undecided',
+}
+
+/**
+ * Describe a provisional treatment in a table cell.
+ * @param {{element?: string, label?: string, wrap?: string, nameField?: boolean, why: string}} p - Provisional treatment.
+ * @returns {string} Plain text.
+ */
+function provisionalText(p) {
+  const what = p.nameField ? 'Treated as a name field.' : p.wrap ? 'Blocks after a subsection print in a section titled with their formal name.'
+    : `\`${p.element}\`${p.label ? ', each value labelled with its formal name' : ''}.`
+  return `${what} ${p.why}`
 }

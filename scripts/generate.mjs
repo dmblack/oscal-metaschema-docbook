@@ -24,7 +24,8 @@ if (sha256(rng) !== lock.docbook.sha256) throw new Error(`${lock.docbook.path} d
 const schema = readDocBookSchema(rng)
 const decisionsText = await read('decisions/decisions.json')
 const decisions = JSON.parse(decisionsText)
-const open = new Map(JSON.parse(await read('decisions/open.json')).clashes.map((entry) => [entry.id, entry]))
+const openText = await read('decisions/open.json')
+const open = new Map(JSON.parse(openText).clashes.map((entry) => [entry.id, entry]))
 const generator = []
 for (const path of ['src/facts.mjs', 'src/docbook-schema.mjs', 'src/mapping.mjs', 'src/render.mjs', 'scripts/generate.mjs'])
   generator.push({ path, sha256: sha256(await read(path)) })
@@ -37,14 +38,14 @@ for (const release of lock.oscal) {
   for (const model of release.models) {
     const { metadata } = await import(`${release.package}/${release.release}/${model}`)
     const facts = readFacts(metadata)
-    const built = buildMapping({ facts, schema, decisions, release: release.release, model })
+    const built = buildMapping({ facts, schema, decisions, open, release: release.release, model })
     for (const key of built.used) used.add(key)
     const mapping = {
       format: 'oscal-metaschema-docbook/1',
       inputs: {
         oscal: { release: release.release, package: release.package, packageVersion: release.packageVersion, model },
         docbook: { version: lock.docbook.version, sha256: lock.docbook.sha256 },
-        decisions: { sha256: sha256(decisionsText) },
+        decisions: { sha256: sha256(decisionsText), open: { sha256: sha256(openText) } },
         generator,
       },
       ...built.mapping,

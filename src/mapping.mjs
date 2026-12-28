@@ -5,6 +5,11 @@
  * treatments the general rules and recorded matches give it, in the order a converter tries them, with the condition
  * under which each applies. Where a treatment would put an element where the DocBook schema does not allow it, or
  * where the rules leave a choice to a person, the mapping lists a clash instead of choosing.
+ *
+ * An open clash may carry a provisional treatment, recorded with it in decisions/open.json. The mapping attaches each
+ * clash, with its provisional treatment if any, to the definition or part it concerns, so that a converter can apply
+ * the provisional treatment and report it, or refuse an instance that reaches a clash without one. A provisional
+ * treatment is checked against the DocBook schema like any other; the clash stays open.
  */
 
 /** Block elements oscal-docbook renders markup-multiline content into (its markup rules). */
@@ -27,21 +32,29 @@ function valueElement(datatype) {
 
 /**
  * Build one model's mapping.
- * @param {{facts: object, schema: {elements: Map}, decisions: object, release: string, model: string}} input - Inputs.
+ * @param {{facts: object, schema: {elements: Map}, decisions: object, open?: Map<string, object>, release: string, model: string}} input -
+ *   Inputs; `open` holds the open clashes by id, some with a provisional treatment.
  * @returns {{mapping: object, used: Set<string>}} The mapping, and the decision keys it used.
  */
-export function buildMapping({ facts, schema, decisions, release, model }) {
+export function buildMapping({ facts, schema, decisions, open = new Map(), release, model }) {
   const used = new Set()
   const byId = new Map(facts.definitions.map((definition) => [definition.id, definition]))
-  const nameFields = new Map(decisions.nameFields.map((entry) => [entry.definition, entry.field]))
+  const decidedNameFields = new Map(decisions.nameFields.map((entry) => [entry.definition, entry.field]))
+  /** Name fields applied provisionally: open name-field clashes whose provisional treatment makes the field a name field. */
+  const provisionalNameFields = new Map()
+  for (const entry of open.values()) {
+    const found = /^name-field:(.+)#(.+)$/u.exec(entry.id)
+    if (found && entry.provisional?.nameField) provisionalNameFields.set(found[1], { field: found[2], clash: entry.id })
+  }
+  const nameFields = new Map([...decidedNameFields, ...[...provisionalNameFields].map(([id, entry]) => [id, entry.field])])
   const matchesFor = (definition, part = {}) => decisions.matches.filter((match) =>
     match.definition === definition.id && (match.member ?? null) === (part.member ?? null) && (match.flag ?? null) === (part.flag ?? null))
   const noMatchFor = (definition, member) => decisions.noMatch.find((entry) =>
     (entry.definition ? entry.definition === definition.id : true) && (entry.member ?? null) === (member ?? null) && (entry.definition || entry.member))
   const clashes = []
-  const clash = (kind, definition, part, detail) => {
+  const clash = (kind, definition, part, detail, extra = {}) => {
     const id = `${kind}:${definition.id}${part ? `#${part}` : ''}`
-    if (!clashes.some((entry) => entry.id === id)) clashes.push({ id, kind, definition: definition.id, ...(part && { part }), detail })
+    if (!clashes.some((entry) => entry.id === id)) clashes.push({ id, kind, definition: definition.id, ...(part && { part }), detail, ...extra })
   }
   const allows = (parent, child) => schema.elements.get(parent)?.children.has(child) ?? false
   const carries = (element, attribute) => schema.elements.get(element)?.attributes.has(attribute) ?? false
@@ -67,7 +80,8 @@ export function buildMapping({ facts, schema, decisions, release, model }) {
       used.add(`name-field@${definition.id}`)
       if (!definition.members.some((member) => member.name === field && member.kind === 'field')) throw new Error(`Name field ${field} is not a field of ${definition.id}`)
       const required = definition.members.find((member) => member.name === field).min > 0
-      treatments.push({ when: required ? 'always' : 'name-field-present', element: 'section', title: { member: field }, rule: 'general.named-assembly' })
+      const provisional = !decidedNameFields.has(definition.id) && provisionalNameFields.get(definition.id)?.clash
+      treatments.push({ when: required ? 'always' : 'name-field-present', element: 'section', title: { member: field }, rule: 'general.named-assembly', ...(provisional && { provisional }) })
     }
     fixed.set(definition.id, treatments)
   }
@@ -122,7 +136,7 @@ export function buildMapping({ facts, schema, decisions, release, model }) {
     const datatype = flag.definition.datatype
     const match = matchesFor(parent, { flag: flag.name })[0]
     const references = referencesOf(parent, { flag: flag.name })
-    if (match) { used.add(`${match.id}@${match.definition}`); return { as: match.attribute ? 'attribute' : 'element', element: match.docbook, ...(match.class && { class: match.class }), rule: match.id } }
+    if (match) { used.add(`${match.id}@${match.definition}`); return { as: match.attribute ? 'attribute' : 'element', element: match.docbook, ...(match.class && { class: match.class }), ...(!match.attribute && { value: valueElement(datatype) }), rule: match.id } }
     if (parent.kind === 'assembly' && flag.name === 'uuid' && datatype === 'uuid') return { as: 'xml:id', printed: false, rule: 'general.own-uuid' }
     if (facts.anchors.some((anchor) => anchor.definition === parent && anchor.flag === flag.name)) return { as: 'xml:id', printed: false, rule: 'general.indexed-token' }
     const value = valueElement(datatype)
@@ -158,7 +172,7 @@ export function buildMapping({ facts, schema, decisions, release, model }) {
     const members = definition.members.map((member) => ({
       name: member.name, jsonKey: member.jsonKey, kind: member.kind, definition: member.definition.id, formalName: member.formalName,
       description: member.definition.description, min: member.min, max: member.max === Number.POSITIVE_INFINITY ? 'unbounded' : member.max,
-      ...(member.kind === 'field' ? { datatype: member.definition.datatype, ...(member.inXml && { inXml: member.inXml }), ...fieldTreatment(definition, member) } : { as: 'assembly' }),
+      ...(member.kind === 'field' ? { datatype: member.definition.datatype, ...(member.definition.jsonValueKey && { jsonValueKey: member.definition.jsonValueKey }), ...(member.inXml && { inXml: member.inXml }), ...fieldTreatment(definition, member) } : { as: 'assembly' }),
     }))
     definitions.push({
       id: definition.id, name: definition.name, formalName: definition.formalName, description: definition.description, treatments,
@@ -177,7 +191,7 @@ export function buildMapping({ facts, schema, decisions, release, model }) {
       const container = containerOf(treatment)
       let sectionSeen = null
       const later = []
-      const place = (part, child, why) => { if (!allows(container, child)) clash('placement', definition, part, `${container} cannot contain ${child}${why ? ` (${why})` : ''}`) }
+      const place = (part, child, why) => { if (!allows(container, child)) clash('placement', definition, part, `${container} cannot contain ${child}${why ? ` (${why})` : ''}`, { container }) }
       for (const flag of entry.flags) {
         if (flag.as === 'entry') place(`@${flag.name}`, 'variablelist')
         else if (flag.as === 'element') place(`@${flag.name}`, flag.element, flag.rule)
@@ -190,7 +204,7 @@ export function buildMapping({ facts, schema, decisions, release, model }) {
             else place(member.jsonKey, member.element, member.rule)
             if (member.value?.markup === 'blocks') {
               const refused = MARKUP_BLOCKS.filter((block) => !allows(member.element, block))
-              if (refused.length) clash('content', definition, member.jsonKey, `${member.element} cannot contain ${refused.join(', ')}, which markup-multiline can render`)
+              if (refused.length) clash('content', definition, member.jsonKey, `${member.element} cannot contain ${refused.join(', ')}, which markup-multiline can render`, { allowed: MARKUP_BLOCKS.filter((block) => allows(member.element, block)) })
             }
           } else if (member.as === 'blocks') for (const block of MARKUP_BLOCKS) place(member.jsonKey, block)
           else place(member.jsonKey, 'variablelist')
@@ -211,7 +225,8 @@ export function buildMapping({ facts, schema, decisions, release, model }) {
         clash('order', definition, null, `NIST's model order puts ${later.join(', ')} after ${sectionSeen}, which can print as a section; DocBook places a section's blocks before its subsections`)
     }
     const nameField = definition.members.find((member) => member.kind === 'field' && (member.name === 'title' || member.name === 'name'))
-    if (nameField && !nameFields.has(definition.id) && !entry.treatments.some((t) => t.when === 'always') && !matchesFor(definition, { member: nameField.jsonKey }).length)
+    const settled = entry.treatments.some((t) => t.when === 'always' && !t.provisional)
+    if (nameField && !decidedNameFields.has(definition.id) && !settled && !matchesFor(definition, { member: nameField.jsonKey }).length)
       clash('name-field', definition, nameField.jsonKey, `Has a ${nameField.name} field, not yet decided as a name field: NIST describes it as "${nameField.definition.description ?? ''}"`)
   }
   // Values and inline markup placed in the fixed DocBook containers.
@@ -227,10 +242,29 @@ export function buildMapping({ facts, schema, decisions, release, model }) {
   }
   const docbook = [...docbookUsed].filter((name) => schema.elements.has(name)).sort().map((name) => ({ element: name, documentation: schema.elements.get(name).documentation }))
   clashes.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+
+  // Attach each clash, with its provisional treatment, to what it concerns; check provisional treatments against the schema.
+  const entryOf = new Map(definitions.map((entry) => [entry.id, entry]))
+  for (const found of clashes) {
+    const provisional = open.get(found.id)?.provisional
+    if (provisional) {
+      found.provisional = provisional
+      const wrong = provisionalProblem(found, provisional, allows)
+      if (wrong) throw new Error(`Provisional treatment for ${found.id}: ${wrong}`)
+    }
+    if (!found.definition) continue
+    const entry = entryOf.get(found.definition)
+    const attached = { id: found.id, kind: found.kind, ...(found.container && { container: found.container }), ...(found.allowed && { allowed: found.allowed }), ...(provisional && { provisional }) }
+    const part = found.kind === 'placement' || found.kind === 'content'
+      ? (found.part.startsWith('@') ? entry.flags.find((flag) => flag.name === found.part.slice(1)) : entry.members.find((member) => member.jsonKey === found.part))
+      : entry
+    if (!part) throw new Error(`Clash ${found.id} names no part of ${found.definition}`)
+    ;(part.clashes ??= []).push(attached)
+  }
   return {
     used,
     mapping: {
-      release, model, root: facts.root.id,
+      release, model, root: facts.root.id, rootKey: facts.root.rootName,
       counts: { assemblies: definitions.length, definitions: facts.definitions.length, clashes: clashes.length },
       definitions,
       anchors: facts.anchors.map((anchor) => ({ definition: anchor.definition.id, flag: anchor.flag, indexes: anchor.indexes })),
@@ -239,4 +273,24 @@ export function buildMapping({ facts, schema, decisions, release, model }) {
       docbook,
     },
   }
+}
+
+/**
+ * Check a provisional treatment against the clash it settles for now and the DocBook schema.
+ * @param {object} found - The clash.
+ * @param {object} provisional - Its provisional treatment from decisions/open.json.
+ * @param {(parent: string, child: string) => boolean} allows - Whether DocBook allows the child in the parent.
+ * @returns {string | null} What is wrong, or null.
+ */
+function provisionalProblem(found, provisional, allows) {
+  if (!provisional.why) return 'gives no reason'
+  if (found.kind === 'placement') {
+    if (!provisional.element) return 'a placement needs an element'
+    if (!allows(found.container, provisional.element)) return `${found.container} cannot contain ${provisional.element}`
+    if (provisional.label && !allows(provisional.element, 'phrase')) return `${provisional.element} cannot hold a labelled phrase`
+    return null
+  }
+  if (found.kind === 'order') return provisional.wrap === 'section' && allows('section', 'section') ? null : 'an order clash takes wrap: section'
+  if (found.kind === 'name-field') return provisional.nameField === true ? null : 'a name-field clash takes nameField: true'
+  return `a ${found.kind} clash takes no provisional treatment`
 }

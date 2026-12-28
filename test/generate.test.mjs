@@ -54,3 +54,9 @@ test('a decision that places an element where DocBook forbids it is reported as 
 test('the committed mappings are current', async () => {
   await promisify(execFile)(process.execPath, ['scripts/generate.mjs', '--check'], { cwd: ROOT })
 })
+
+test('a provisional treatment DocBook does not allow is rejected', async () => {
+  const id = 'placement:oscal-metadata:assembly:back-matter/assembly:resource#title'
+  const open = new Map([[id, { id, provisional: { element: 'variablelist', why: 'test' } }]])
+  await assert.rejects(async () => buildMapping({ facts: await load('component'), schema, decisions, open, release: release.release, model: 'component' }), /biblioentry cannot contain variablelist/u)
+})
