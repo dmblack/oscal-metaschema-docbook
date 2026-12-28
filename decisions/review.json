@@ -1,0 +1,523 @@
+{
+  "about": "The reverse review: DocBook's vocabulary and structure read back against OSCAL, for every definition the mapping leaves on a generic convention or in a clash. Proposals are recorded here with an answer to each compatibility question, and change no mapping until a person accepts one and records it in decisions.json. Notes are recorded statements; each allows, disallows, printed or notPrinted claim is checked by the generator against the pinned DocBook schema or DocBook XSL title-page specification.",
+  "classes": [
+    { "pattern": "db.divisions", "why": "What a book divides into." },
+    { "pattern": "db.components", "why": "What a book or part is made of; article is one." },
+    { "pattern": "db.navigation.components", "why": "Bibliography, glossary, index and table of contents." },
+    { "pattern": "db.info.elements", "why": "What an info element may hold: information about a component." },
+    { "pattern": "db.bibliographic.elements", "why": "What a bibliography entry may hold." },
+    { "pattern": "db.list.blocks", "why": "The list structures the generic conventions use." },
+    { "pattern": "db.formal.blocks", "why": "Titled blocks: figure, table, example, equation." }
+  ],
+  "structure": ["set", "book", "part", "article", "chapter", "appendix", "section", "bibliography", "glossary"],
+  "titlePages": ["book", "article", "chapter", "appendix", "section", "bibliography"],
+  "proposals": [
+    {
+      "id": "metadata-info",
+      "status": "proposed",
+      "oscal": [{ "definition": "oscal-metadata:assembly:metadata" }],
+      "docbook": { "element": "info", "in": "article" },
+      "answers": {
+        "meaning": { "answer": "partly", "note": "Both are information about the containing document. NIST's metadata also defines concepts shared across the document (roles, parties, locations), which info's definition does not cover." },
+        "content": { "answer": "partly", "note": "info holds the document's title, dates, credits, identifiers and relations, but not entries or sections: roles, parties, locations and properties still need a printed structure.", "allows": [["info", "title"], ["info", "pubdate"], ["info", "author"], ["info", "othercredit"], ["info", "biblioid"], ["info", "bibliorelation"], ["info", "revhistory"], ["info", "keywordset"]], "disallows": [["info", "variablelist"], ["info", "section"]] },
+        "preservation": { "answer": "partly", "note": "Values that have an info element keep it. The rest stays in the generic structure, so nothing is lost but metadata is split between info and the body." },
+        "context": { "answer": "yes", "note": "metadata occurs once, as the root's metadata member, in both models." },
+        "processing": { "answer": "partly", "note": "DocBook XSL prints some info elements on the article title page and not others.", "printed": [["article", "title"], ["article", "author"], ["article", "othercredit"], ["article", "pubdate"], ["article", "revhistory"], ["article", "abstract"]], "notPrinted": [["article", "biblioid"], ["article", "bibliorelation"], ["article", "keywordset"], ["article", "date"]] }
+      },
+      "why": "First pass, 28 December 2026. Today metadata is a section and only its title and publication date are also copied to info."
+    },
+    {
+      "id": "document-id-biblioid",
+      "status": "proposed",
+      "oscal": [{ "definition": "oscal-metadata:assembly:metadata", "member": "document-ids" }, { "definition": "oscal-metadata:assembly:back-matter/assembly:resource", "member": "document-ids" }],
+      "docbook": { "element": "biblioid" },
+      "answers": {
+        "meaning": { "answer": "yes", "note": "Both are an identifier for a document." },
+        "content": { "answer": "partly", "note": "The identifier is text, which biblioid holds. NIST qualifies it with a scheme URI; biblioid's class takes fixed values. NIST's one listed scheme, DOI, has class doi; any other needs class other.", "allows": [["info", "biblioid"], ["biblioentry", "biblioid"]] },
+        "preservation": { "answer": "unknown", "note": "Whether otherclass can hold a scheme URI is not yet checked: the schema reader does not record attribute datatypes." },
+        "context": { "answer": "yes", "note": "In metadata it identifies this document; in a resource, the resource. info and biblioentry both allow biblioid." },
+        "processing": { "answer": "partly", "note": "Not printed on the article title page. How DocBook XSL prints biblioid in a bibliography entry is not read by this review.", "notPrinted": [["article", "biblioid"]] }
+      },
+      "why": "First pass. Would settle the open resource document-ids placement clash."
+    },
+    {
+      "id": "predecessor-replaces",
+      "status": "proposed",
+      "oscal": [{ "allowedValues": "oscal-metadata-link-rel-values", "context": "oscal-metadata:assembly:metadata", "values": ["predecessor-version"] }],
+      "docbook": { "element": "bibliorelation", "attribute": "type", "value": "replaces" },
+      "answers": {
+        "meaning": { "answer": "yes", "note": "This document's predecessor version is the document it replaces." },
+        "content": { "answer": "yes", "note": "The link's href and text fit bibliorelation's text and link.", "allows": [["info", "bibliorelation"], ["bibliorelation", "link"]] },
+        "preservation": { "answer": "partly", "note": "The href and text are kept; the link's media-type has no place in bibliorelation." },
+        "context": { "answer": "yes", "note": "Only for links in metadata, where NIST lists this relation." },
+        "processing": { "answer": "no", "note": "Not printed on the article title page, so the relation would also need its generic entry.", "notPrinted": [["article", "bibliorelation"]] }
+      },
+      "why": "First pass. RFC 5829's predecessor-version matches Dublin Core's replaces."
+    },
+    {
+      "id": "successor-isreplacedby",
+      "status": "proposed",
+      "oscal": [{ "allowedValues": "oscal-metadata-link-rel-values", "context": "oscal-metadata:assembly:metadata", "values": ["successor-version"] }],
+      "docbook": { "element": "bibliorelation", "attribute": "type", "value": "isreplacedby" },
+      "answers": {
+        "meaning": { "answer": "partly", "note": "The value's name and RFC 5829 say successor; NIST's description of successor-version repeats the predecessor text, so NIST's own text does not establish the meaning." },
+        "content": { "answer": "yes", "note": "As predecessor-replaces.", "allows": [["info", "bibliorelation"], ["bibliorelation", "link"]] },
+        "preservation": { "answer": "partly", "note": "As predecessor-replaces." },
+        "context": { "answer": "yes", "note": "Only for links in metadata." },
+        "processing": { "answer": "no", "note": "Not printed on the article title page.", "notPrinted": [["article", "bibliorelation"]] }
+      },
+      "why": "First pass. NIST's description text for this value appears to be copied from predecessor-version; worth reporting upstream."
+    },
+    {
+      "id": "revision-revision",
+      "status": "proposed",
+      "oscal": [{ "definition": "oscal-metadata:assembly:metadata/assembly:revision" }],
+      "docbook": { "element": "revision", "in": "revhistory" },
+      "condition": "Only for a revision that has a published or last-modified date.",
+      "answers": {
+        "meaning": { "answer": "yes", "note": "Both are an entry in the history of revisions to a document." },
+        "content": { "answer": "partly", "note": "DocBook's revision requires a date and both OSCAL dates are optional, so an undated revision cannot be one (the recorded no-match). revision holds a revnumber, date, author and remark, but not OSCAL's title, oscal-version, properties or links.", "allows": [["revhistory", "revision"], ["revision", "revnumber"], ["revision", "date"], ["revision", "revremark"]], "disallows": [["revision", "title"], ["revision", "variablelist"]] },
+        "preservation": { "answer": "partly", "note": "Values without a revision child stay in the generic structure." },
+        "context": { "answer": "yes", "note": "Revisions occur only in metadata." },
+        "processing": { "answer": "yes", "note": "DocBook XSL prints revhistory on the article and section title pages.", "printed": [["article", "revhistory"], ["section", "revhistory"]] }
+      },
+      "why": "First pass. The result depends on the instance, so it needs paired-instance tests (with and without a date)."
+    },
+    {
+      "id": "creator-author",
+      "status": "proposed",
+      "oscal": [{ "allowedValues": "oscal-metadata-responsible-party-role-ids", "context": "oscal-metadata:assembly:metadata", "values": ["creator"] }],
+      "docbook": { "element": "author", "in": "info" },
+      "answers": {
+        "meaning": { "answer": "partly", "note": "NIST's creator is a person or organization; DocBook defines author as an individual author, though its content model allows an organization's name." },
+        "content": { "answer": "yes", "note": "Each referenced party's name fits a personname or orgname.", "allows": [["info", "author"], ["author", "personname"], ["author", "orgname"]] },
+        "preservation": { "answer": "partly", "note": "The party's name is copied; the reference to the party object is not, unless the author carries a link to it." },
+        "context": { "answer": "yes", "note": "Only for responsible parties of metadata. NIST lists different role identifiers in other contexts, such as system-characteristics, where a party is not a credit for the document." },
+        "processing": { "answer": "yes", "note": "Printed on the article title page.", "printed": [["article", "author"]] }
+      },
+      "why": "First pass."
+    },
+    {
+      "id": "prepared-by-othercredit",
+      "status": "proposed",
+      "oscal": [{ "allowedValues": "oscal-metadata-responsible-party-role-ids", "context": "oscal-metadata:assembly:metadata", "values": ["prepared-by"] }],
+      "docbook": { "element": "othercredit", "in": "info", "attribute": "class", "value": "other" },
+      "answers": {
+        "meaning": { "answer": "yes", "note": "Someone, other than an author, credited with preparing the document." },
+        "content": { "answer": "yes", "note": "As creator-author.", "allows": [["info", "othercredit"], ["othercredit", "personname"], ["othercredit", "orgname"]] },
+        "preservation": { "answer": "partly", "note": "As creator-author. The role's title would be lost unless printed with the credit." },
+        "context": { "answer": "yes", "note": "Only for responsible parties of metadata." },
+        "processing": { "answer": "yes", "note": "Printed on the article title page.", "printed": [["article", "othercredit"]] }
+      },
+      "why": "First pass. prepared-for, content-approver and contact are not proposed: their NIST descriptions are not credits for preparing the document."
+    },
+    {
+      "id": "party-person",
+      "status": "proposed",
+      "oscal": [{ "allowedValues": "oscal-metadata-party-type-values", "context": "oscal-metadata:assembly:metadata/assembly:party/flag:type", "values": ["person"] }],
+      "docbook": { "element": "personname" },
+      "considered": [{ "docbook": "person", "fails": ["context"], "note": "DocBook defines person as a person and associated metadata, close to an OSCAL party, but the schema does not allow it directly in a section, where a party prints.", "disallows": [["section", "person"], ["article", "person"]] }],
+      "answers": {
+        "meaning": { "answer": "yes", "note": "The party's name, for a party NIST types as a person." },
+        "content": { "answer": "yes", "note": "The name is text; personname holds text without its parts (firstname, surname), which OSCAL does not separate.", "allows": [["title", "personname"]] },
+        "preservation": { "answer": "yes", "note": "The authored name is printed unchanged." },
+        "context": { "answer": "yes", "note": "Wherever the party's name prints: its section title, and credits under creator-author or prepared-by-othercredit." },
+        "processing": { "answer": "yes", "note": "Inline; printed as text." }
+      },
+      "why": "First pass. The party's type flag is required and closed, so every party is a person or an organization."
+    },
+    {
+      "id": "party-organization",
+      "status": "proposed",
+      "oscal": [{ "allowedValues": "oscal-metadata-party-type-values", "context": "oscal-metadata:assembly:metadata/assembly:party/flag:type", "values": ["organization"] }],
+      "docbook": { "element": "orgname" },
+      "considered": [{ "docbook": "org", "fails": ["context"], "note": "DocBook defines org as an organization and associated metadata, but the schema does not allow it directly in a section.", "disallows": [["section", "org"]] }],
+      "answers": {
+        "meaning": { "answer": "yes", "note": "The party's name, for a party NIST types as an organization." },
+        "content": { "answer": "yes", "note": "The name is text.", "allows": [["title", "orgname"]] },
+        "preservation": { "answer": "yes", "note": "The authored name is printed unchanged." },
+        "context": { "answer": "yes", "note": "As party-person." },
+        "processing": { "answer": "yes", "note": "Inline; printed as text." }
+      },
+      "why": "First pass."
+    },
+    {
+      "id": "system-description-abstract",
+      "status": "proposed",
+      "oscal": [{ "definition": "oscal-ssp:assembly:system-characteristics", "member": "description" }],
+      "docbook": { "element": "abstract", "in": "info" },
+      "answers": {
+        "meaning": { "answer": "yes", "note": "Both are a summary." },
+        "content": { "answer": "partly", "note": "The description is markup-multiline, which may hold lists, tables and code; abstract holds only paragraphs and a title. A description with other blocks would need the generic entry.", "allows": [["abstract", "para"]], "disallows": [["abstract", "itemizedlist"], ["abstract", "orderedlist"], ["abstract", "informaltable"], ["abstract", "programlisting"]] },
+        "preservation": { "answer": "yes", "note": "When the content fits." },
+        "context": { "answer": "yes", "note": "One description per system-characteristics." },
+        "processing": { "answer": "yes", "note": "DocBook XSL prints abstract on the section title page.", "printed": [["section", "abstract"]] }
+      },
+      "why": "First pass. Like the resource description, a content clash for some instances."
+    },
+    {
+      "id": "keywords-keywordset",
+      "status": "proposed",
+      "oscal": [
+        {
+          "allowedValues": "oscal-metadata-prop-name-values",
+          "context": "oscal-metadata:assembly:metadata",
+          "values": [
+            "keywords"
+          ]
+        }
+      ],
+      "docbook": {
+        "element": "keywordset",
+        "in": "info"
+      },
+      "answers": {
+        "meaning": {
+          "answer": "yes",
+          "note": "Both are keywords describing the document's content."
+        },
+        "content": {
+          "answer": "partly",
+          "note": "NIST's value is one comma-separated string; keywordset holds one keyword element per keyword, so the value would be split at its commas.",
+          "allows": [
+            [
+              "info",
+              "keywordset"
+            ],
+            [
+              "keywordset",
+              "keyword"
+            ]
+          ]
+        },
+        "preservation": {
+          "answer": "partly",
+          "note": "Splitting changes the authored value's form, though not its words; the property's generic entry keeps the value as authored."
+        },
+        "context": {
+          "answer": "yes",
+          "note": "Only for a metadata property in NIST's namespace named keywords."
+        },
+        "processing": {
+          "answer": "no",
+          "note": "Not printed on the article title page.",
+          "notPrinted": [
+            [
+              "article",
+              "keywordset"
+            ]
+          ]
+        }
+      },
+      "why": "Found in NIST's allowed values, 28 December 2026: the first pass missed it."
+    },
+    {
+      "id": "uri-identifiers",
+      "status": "proposed",
+      "oscal": [
+        { "definition": "oscal-metadata:assembly:property", "flag": "ns" },
+        { "definition": "oscal-metadata:field:document-id", "flag": "scheme" },
+        { "definition": "oscal-metadata:assembly:metadata/assembly:party/field:external-id", "flag": "scheme" },
+        { "definition": "oscal-metadata:assembly:action", "flag": "system" },
+        { "definition": "oscal-implementation-common:field:system-id", "flag": "identifier-type" },
+        { "definition": "oscal-ssp:assembly:system-information/assembly:information-type/assembly:categorization", "flag": "system" }
+      ],
+      "docbook": { "element": "uri" },
+      "answers": {
+        "meaning": { "answer": "yes", "note": "NIST describes each value as a namespace, scheme or identification system expressed as a URI, not as a location to follow." },
+        "content": { "answer": "yes", "note": "uri holds text.", "allows": [["para", "uri"], ["seg", "uri"]] },
+        "preservation": { "answer": "yes", "note": "The authored value is printed unchanged." },
+        "context": { "answer": "yes", "note": "Each value has one meaning wherever it occurs." },
+        "processing": { "answer": "yes", "note": "Inline text; not a hyperlink." }
+      },
+      "why": "First pass. general.uri keeps link for the values NIST describes as locations: link, rlink, import-profile and import-component-definition hrefs, location URLs and control-implementation source."
+    },
+    {
+      "id": "protocol-name-systemitem",
+      "status": "proposed",
+      "oscal": [{ "definition": "oscal-implementation-common:assembly:protocol", "flag": "name" }],
+      "docbook": { "element": "systemitem", "attribute": "class", "value": "protocol" },
+      "answers": {
+        "meaning": { "answer": "yes", "note": "NIST's name is the protocol's IANA service name." },
+        "content": { "answer": "yes", "note": "systemitem holds text.", "allows": [["para", "systemitem"], ["seg", "systemitem"]] },
+        "preservation": { "answer": "yes", "note": "The authored value is printed unchanged." },
+        "context": { "answer": "yes", "note": "One meaning wherever a protocol occurs." },
+        "processing": { "answer": "yes", "note": "Inline text." }
+      },
+      "why": "Found by the lexical search: systemitem class protocol."
+    },
+    {
+      "id": "ip-address-props",
+      "status": "proposed",
+      "oscal": [
+        { "allowedValues": "oscal-component-interconnection-service-software-system-prop-name-values", "context": "oscal-implementation-common:assembly:system-component", "values": ["ipv4-address", "ipv6-address"] },
+        { "allowedValues": "oscal-inventory-item-prop-name-values", "context": "oscal-implementation-common:assembly:inventory-item", "values": ["ipv4-address", "ipv6-address"] }
+      ],
+      "docbook": { "element": "systemitem", "attribute": "class", "value": "ipaddress" },
+      "answers": {
+        "meaning": { "answer": "yes", "note": "The property's value is an IP address." },
+        "content": { "answer": "yes", "note": "systemitem holds text.", "allows": [["seg", "systemitem"]] },
+        "preservation": { "answer": "yes", "note": "The value is printed unchanged; the property's name still prints as its term." },
+        "context": { "answer": "partly", "note": "Only for properties in NIST's namespace with these names, in the listed contexts; a property's value is otherwise a token." },
+        "processing": { "answer": "yes", "note": "Inline text." }
+      },
+      "why": "First pass. Keyed by a property name, so it depends on the instance."
+    },
+    {
+      "id": "fqdn-props",
+      "status": "proposed",
+      "oscal": [
+        { "allowedValues": "oscal-component-interconnection-service-software-system-prop-name-values", "context": "oscal-implementation-common:assembly:system-component", "values": ["fqdn"] },
+        { "allowedValues": "oscal-inventory-item-prop-name-values", "context": "oscal-implementation-common:assembly:inventory-item", "values": ["fqdn"] }
+      ],
+      "docbook": { "element": "systemitem", "attribute": "class", "value": "fqdomainname" },
+      "answers": {
+        "meaning": { "answer": "yes", "note": "The property's value is a fully qualified domain name." },
+        "content": { "answer": "yes", "note": "systemitem holds text.", "allows": [["seg", "systemitem"]] },
+        "preservation": { "answer": "yes", "note": "As ip-address-props." },
+        "context": { "answer": "partly", "note": "As ip-address-props." },
+        "processing": { "answer": "yes", "note": "Inline text." }
+      },
+      "why": "First pass."
+    },
+    {
+      "id": "resource-cited-work",
+      "status": "proposed",
+      "oscal": [{ "allowedValues": "oscal-back-matter-resource-prop-type-values", "context": "oscal-metadata:assembly:back-matter/assembly:resource", "values": ["law", "regulation", "standard", "external-guidance", "citation", "policy", "procedure", "system-guide", "users-guide", "administrators-guide", "rules-of-behavior", "plan", "acronyms"] }],
+      "docbook": { "element": "biblioentry", "in": "bibliography" },
+      "considered": [{ "docbook": "glossary", "fails": ["content"], "note": "For acronyms: OSCAL carries no glossary entries; the acronym list is in the resource, embedded or linked.", "allows": [["glossary", "glossentry"]] }],
+      "answers": {
+        "meaning": { "answer": "yes", "note": "NIST describes each as a document the content refers to: a law, standard, policy, guide or plan." },
+        "content": { "answer": "partly", "note": "biblioentry holds the title, identifiers and links. Remarks, properties and embedded base64 content do not fit (the open resource clashes).", "allows": [["bibliography", "biblioentry"], ["biblioentry", "title"], ["biblioentry", "biblioid"], ["biblioentry", "abstract"]] },
+        "preservation": { "answer": "partly", "note": "As the open resource clashes." },
+        "context": { "answer": "partly", "note": "Only when the resource has a type property in NIST's namespace with one of these values. A resource may have several types, and an untyped resource keeps the generic structure." },
+        "processing": { "answer": "unknown", "note": "How DocBook XSL prints a biblioentry is in biblio.xsl, which this review does not read. The resource description, as abstract, is known not to print there (match.resource-summary)." }
+      },
+      "why": "First pass, on the user's point that a resource is a bibliography entry only by its context. NIST's resource types say what each resource is."
+    },
+    {
+      "id": "resource-image",
+      "status": "proposed",
+      "oscal": [{ "allowedValues": "oscal-back-matter-resource-prop-type-values", "context": "oscal-metadata:assembly:back-matter/assembly:resource", "values": ["logo", "image", "screen-shot"] }],
+      "docbook": { "element": "mediaobject" },
+      "answers": {
+        "meaning": { "answer": "yes", "note": "NIST describes each as an image; mediaobject is a displayed media object." },
+        "content": { "answer": "partly", "note": "imagedata points to image data by fileref or entityref. Embedded base64 content would need a data URI in fileref, which this review has not checked a DocBook processor accepts.", "allows": [["mediaobject", "imageobject"], ["imageobject", "imagedata"]] },
+        "preservation": { "answer": "partly", "note": "The image is kept by reference; the resource's title and identifiers need a caption or the bibliography." },
+        "context": { "answer": "partly", "note": "Where the image is used: a logo with the document's information, a screen shot where it is cited." },
+        "processing": { "answer": "unknown", "note": "Loading the image is the publisher's concern and may be refused." }
+      },
+      "why": "First pass."
+    },
+    {
+      "id": "resource-supporting",
+      "status": "proposed",
+      "oscal": [{ "allowedValues": "oscal-back-matter-resource-prop-type-values", "context": "oscal-metadata:assembly:back-matter/assembly:resource", "values": ["artifact", "evidence", "tool-output", "raw-data", "interview-notes", "questionnaire", "report", "agreement"] }],
+      "docbook": { "element": "appendix" },
+      "answers": {
+        "meaning": { "answer": "partly", "note": "DocBook defines an appendix by where it sits, in a book or article, not by what it holds. NIST describes these as supporting material rather than cited works." },
+        "content": { "answer": "partly", "note": "An appendix holds sections and blocks, so the resource's description and remarks fit. Embedded base64 content does not.", "allows": [["article", "appendix"], ["appendix", "section"], ["appendix", "para"]], "disallows": [["section", "appendix"]] },
+        "preservation": { "answer": "partly", "note": "Embedded content is not printed." },
+        "context": { "answer": "partly", "note": "Only when typed. An appendix belongs to the article, after its body." },
+        "processing": { "answer": "yes", "note": "An appendix prints with its own title page.", "printed": [["appendix", "title"]] }
+      },
+      "why": "First pass."
+    },
+    {
+      "id": "resource-title",
+      "status": "proposed",
+      "oscal": [{ "definition": "oscal-metadata:assembly:back-matter/assembly:resource", "member": "title" }],
+      "docbook": { "element": "title", "in": "biblioentry" },
+      "answers": {
+        "meaning": { "answer": "yes", "note": "A name given to the resource, for display." },
+        "content": { "answer": "yes", "note": "markup-line fits title's inline content.", "allows": [["biblioentry", "title"]] },
+        "preservation": { "answer": "yes", "note": "The authored title is printed unchanged." },
+        "context": { "answer": "yes", "note": "One title per resource." },
+        "processing": { "answer": "unknown", "note": "biblio.xsl is not read by this review." }
+      },
+      "why": "Settles the provisional treatment of the resource title placement clash. citetitle (the title of a cited work) is an alternative for cited works."
+    },
+    {
+      "id": "citation-bibliomixed",
+      "status": "proposed",
+      "oscal": [{ "definition": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:citation" }, { "definition": "oscal-metadata:assembly:back-matter/assembly:resource", "member": "citation" }],
+      "docbook": { "element": "bibliomixed" },
+      "considered": [{ "docbook": "citation", "fails": ["meaning"], "note": "DocBook's citation is an inline reference to a published work, not the text of the entry." }],
+      "answers": {
+        "meaning": { "answer": "partly", "note": "NIST's citation is the resource's end-note text; DocBook defines bibliomixed, like biblioentry, as an entry in a bibliography, the mixed form holding formatted text." },
+        "content": { "answer": "yes", "note": "markup-line fits bibliomixed's text and inline content.", "allows": [["bibliography", "bibliomixed"], ["bibliomixed", "emphasis"]] },
+        "preservation": { "answer": "partly", "note": "The citation's properties and links have no bibliomixed child." },
+        "context": { "answer": "partly", "note": "Only for a resource that prints in the bibliography." },
+        "processing": { "answer": "unknown", "note": "biblio.xsl is not read by this review." }
+      },
+      "why": "First pass."
+    },
+    {
+      "id": "diagram-figure",
+      "status": "proposed",
+      "oscal": [{ "definition": "oscal-ssp:assembly:diagram" }, { "allowedValues": "oscal-diagram-link-rel-values", "context": "oscal-ssp:assembly:diagram", "values": ["diagram"] }],
+      "docbook": { "element": "figure" },
+      "answers": {
+        "meaning": { "answer": "yes", "note": "A graphic representing the system, and a formal figure, generally an illustration, with a title." },
+        "content": { "answer": "partly", "note": "The caption fits figure's title, the description its paragraphs, and the image a mediaobject. The image is a back-matter resource reached through the diagram link, so it has resource-image's questions.", "allows": [["figure", "title"], ["figure", "mediaobject"], ["figure", "para"], ["section", "figure"], ["listitem", "figure"]] },
+        "preservation": { "answer": "partly", "note": "The diagram's properties and remarks need the generic structure inside the figure." },
+        "context": { "answer": "yes", "note": "Diagrams occur in the authorization boundary, network architecture and data flow, each a description of the system." },
+        "processing": { "answer": "yes", "note": "A figure prints with a numbered title." }
+      },
+      "why": "First pass."
+    },
+    {
+      "id": "address-address",
+      "status": "proposed",
+      "oscal": [{ "definition": "oscal-metadata:assembly:address" }],
+      "docbook": { "element": "address" },
+      "answers": {
+        "meaning": { "answer": "yes", "note": "Both are a postal address." },
+        "content": { "answer": "yes", "note": "OSCAL's address lines, city, state, postal code and country fit street, city, state, postcode and country.", "allows": [["address", "street"], ["address", "city"], ["address", "state"], ["address", "postcode"], ["address", "country"], ["listitem", "address"], ["section", "address"]] },
+        "preservation": { "answer": "partly", "note": "The address's location-type flag (home or work) has no address attribute." },
+        "context": { "answer": "yes", "note": "Addresses occur in locations and parties, each a postal address." },
+        "processing": { "answer": "yes", "note": "A block, printed line by line." }
+      },
+      "why": "Found by the lexical search."
+    },
+    {
+      "id": "link-link",
+      "status": "proposed",
+      "oscal": [{ "definition": "oscal-metadata:assembly:link" }],
+      "docbook": { "element": "link" },
+      "answers": {
+        "meaning": { "answer": "partly", "note": "Both are a reference to a resource. NIST's link also states its relation (rel) to the containing object, which DocBook's definition does not." },
+        "content": { "answer": "yes", "note": "The link text is markup-line, which link holds as inline content." },
+        "preservation": { "answer": "partly", "note": "The href is kept as xlink:href. rel and media-type need another place, such as the generic entry or xlink:arcrole." },
+        "context": { "answer": "partly", "note": "A link whose href is a fragment naming a back-matter resource is a reference to a bibliography entry, for which DocBook has biblioref." },
+        "processing": { "answer": "yes", "note": "Printed as a hyperlink." }
+      },
+      "why": "Found by the lexical search. Today a link prints as a generic entry whose href is a link."
+    },
+    {
+      "id": "name-fields-title",
+      "status": "proposed",
+      "oscal": [
+        { "definition": "oscal-component-definition:assembly:defined-component", "member": "title" },
+        { "definition": "oscal-implementation-common:assembly:protocol", "member": "title" },
+        { "definition": "oscal-metadata:assembly:metadata/assembly:location", "member": "title" },
+        { "definition": "oscal-metadata:assembly:metadata/assembly:revision", "member": "title" },
+        { "definition": "oscal-implementation-common:assembly:authorized-privilege", "member": "title" },
+        { "definition": "oscal-implementation-common:assembly:system-user", "member": "title" }
+      ],
+      "docbook": { "element": "title", "in": "section" },
+      "answers": {
+        "meaning": { "answer": "partly", "note": "NIST describes each as a name for the object, but some are optional and others are a title for display. The name-field clashes record each one." },
+        "content": { "answer": "yes", "note": "markup-line fits a section title.", "allows": [["section", "title"]] },
+        "preservation": { "answer": "yes", "note": "The authored title is printed unchanged." },
+        "context": { "answer": "yes", "note": "One title per object." },
+        "processing": { "answer": "yes", "note": "A section title prints and is the text an xref generates.", "printed": [["section", "title"]] }
+      },
+      "why": "The open name-field clashes, read in reverse."
+    },
+    {
+      "id": "machine-reference-title",
+      "status": "proposed",
+      "oscal": [{ "described": "machine-oriented" }],
+      "docbook": { "element": "xref" },
+      "answers": {
+        "meaning": { "answer": "yes", "note": "NIST describes these identifiers as machine-oriented: not meant to be read. A cross reference shows the target's title instead." },
+        "content": { "answer": "yes", "note": "An empty xref generates its text from the target.", "allows": [["para", "xref"], ["seg", "xref"]] },
+        "preservation": { "answer": "partly", "note": "The identifier is kept as the target's xml:id, recoverable through oscal-docbook's map, but not printed." },
+        "context": { "answer": "partly", "note": "Only for a reference whose target prints titled; an untitled target needs a link with the authored value (general.reference)." },
+        "processing": { "answer": "yes", "note": "DocBook XSL generates the text from the target's title." }
+      },
+      "why": "First pass, on the user's point that display should follow what the OSCAL schema says. This is today's general.reference for titled targets."
+    },
+    {
+      "id": "human-reference-value",
+      "status": "proposed",
+      "oscal": [{ "described": "human-oriented" }],
+      "docbook": { "element": "link" },
+      "answers": {
+        "meaning": { "answer": "yes", "note": "NIST describes these identifiers as human-oriented: meant to be read. A link that holds the authored value shows it and still leads to the target." },
+        "content": { "answer": "yes", "note": "link holds text.", "allows": [["para", "link"], ["seg", "link"]] },
+        "preservation": { "answer": "yes", "note": "The authored value is printed unchanged." },
+        "context": { "answer": "yes", "note": "Wherever the reference occurs." },
+        "processing": { "answer": "yes", "note": "Printed as a link." }
+      },
+      "why": "First pass. Today a reference to a titled target prints as an empty xref even when its value is human-oriented, such as a role-id."
+    }
+  ],
+  "noEquivalent": [
+    {
+      "id": "document-root",
+      "items": ["oscal-ssp:assembly:system-security-plan", "oscal-component-definition:assembly:component-definition"],
+      "reason": "The document. OSCAL declares no publication form. DocBook's components (article, chapter, appendix, preface) are the whole-document candidates; general.root takes article, which a book can contain, so the publication decides whether to make a book of it (identity.composition)."
+    },
+    {
+      "id": "control-implementation",
+      "items": [
+        "oscal-ssp:assembly:control-implementation", "oscal-component-definition:assembly:control-implementation",
+        "oscal-ssp:assembly:statement", "oscal-component-definition:assembly:statement",
+        "oscal-ssp:assembly:by-component", "oscal-ssp:assembly:by-component/assembly:export",
+        "oscal-ssp:assembly:by-component/assembly:export/assembly:provided", "oscal-ssp:assembly:by-component/assembly:export/assembly:responsibility",
+        "oscal-ssp:assembly:by-component/assembly:inherited", "oscal-ssp:assembly:by-component/assembly:satisfied",
+        "oscal-implementation-common:assembly:implementation-status", "oscal-implementation-common:assembly:set-parameter",
+        "oscal-component-definition:assembly:capability", "oscal-component-definition:assembly:incorporates-component",
+        "oscal-component-definition:assembly:defined-component", "oscal-component-definition:assembly:import-component-definition",
+        "oscal-ssp:assembly:import-profile"
+      ],
+      "reason": "OSCAL's control-implementation model: how a system or component implements controls, and what it provides, inherits or satisfies. No DocBook element's schema definition describes controls, their implementation or its status. Importing another OSCAL document is a link between publications, which is deferred (olink).",
+      "considered": [
+        { "docbook": "keycap@function=control", "fails": ["meaning"], "note": "The Control key on a keyboard." },
+        { "docbook": "set", "fails": ["meaning"], "note": "A collection of books." },
+        { "docbook": "citetitle@pubwork=set", "fails": ["meaning"], "note": "A set of books, as a cited work." },
+        { "docbook": "parameter", "fails": ["meaning"], "note": "A value or symbolic reference to a value in a program; OSCAL's parameter belongs to a control." },
+        { "docbook": "replaceable@class=parameter", "fails": ["meaning"], "note": "Replaceable text in a program's synopsis." }
+      ]
+    },
+    {
+      "id": "system-description",
+      "items": [
+        "oscal-ssp:assembly:system-characteristics", "oscal-ssp:assembly:system-information",
+        "oscal-ssp:assembly:system-information/assembly:information-type", "oscal-ssp:assembly:system-information/assembly:information-type/assembly:categorization",
+        "oscal-ssp:assembly:impact", "oscal-ssp:assembly:security-impact-level", "oscal-ssp:assembly:status",
+        "oscal-implementation-common:assembly:system-component/assembly:status",
+        "oscal-ssp:assembly:authorization-boundary", "oscal-ssp:assembly:network-architecture", "oscal-ssp:assembly:data-flow",
+        "oscal-ssp:assembly:system-implementation", "oscal-ssp:assembly:system-implementation/assembly:leveraged-authorization",
+        "oscal-implementation-common:assembly:system-component", "oscal-implementation-common:assembly:system-user",
+        "oscal-implementation-common:assembly:authorized-privilege", "oscal-implementation-common:assembly:inventory-item",
+        "oscal-implementation-common:assembly:inventory-item/assembly:implemented-component",
+        "oscal-implementation-common:assembly:port-range", "oscal-implementation-common:assembly:protocol"
+      ],
+      "reason": "OSCAL's description of a system: its characteristics, information types and impact levels, boundaries, components, users, privileges and inventory. DocBook's technical vocabulary names items in a computer system (systemitem, database, hardware) but no element's definition describes these objects. Some of their values have DocBook elements; see protocol-name-systemitem, ip-address-props, fqdn-props and system-description-abstract.",
+      "considered": [
+        { "docbook": "type", "fails": ["meaning"], "note": "The classification of a value in a program; an information type classifies information." },
+        { "docbook": "database@class=user", "fails": ["meaning"], "note": "A database user; NIST's system user is a type of user of the system." },
+        { "docbook": "table@orient=port", "fails": ["meaning"], "note": "Portrait orientation of a table." },
+        { "docbook": "informaltable@orient=port", "fails": ["meaning"], "note": "Portrait orientation of a table." }
+      ]
+    },
+    {
+      "id": "shared-objects",
+      "items": [
+        "oscal-metadata:assembly:metadata/assembly:role", "oscal-metadata:assembly:metadata/assembly:party",
+        "oscal-metadata:assembly:metadata/assembly:location", "oscal-metadata:assembly:responsible-party",
+        "oscal-metadata:assembly:responsible-role", "oscal-metadata:assembly:action", "oscal-metadata:assembly:property"
+      ],
+      "reason": "Objects NIST's metadata defines for the document to share: roles, parties, locations, responsibilities, actions and properties. DocBook's person and org come closest to a party but are not allowed in a section (party-person, party-organization). A responsible party is a credit only in metadata (creator-author, prepared-by-othercredit). No DocBook element's definition describes a role, a location, a responsibility, an approval action or a name/value property.",
+      "considered": [
+        { "docbook": "property", "fails": ["meaning", "content"], "note": "A unit of data associated with part of a computer system, held as inline text; NIST's property is a namespace-qualified name and value pair with optional class, uuid and remarks." }
+      ]
+    },
+    {
+      "id": "resource-parts",
+      "items": [
+        "oscal-metadata:assembly:back-matter/assembly:resource#remarks", "oscal-metadata:assembly:back-matter/assembly:resource#props",
+        "oscal-metadata:assembly:back-matter/assembly:resource#base64", "oscal-metadata:assembly:back-matter/assembly:resource#description",
+        "oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#@media-type", "oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#hashes"
+      ],
+      "reason": "Parts of a resource that a bibliography entry cannot hold. Remarks are commentary (the recorded no-match). Properties are name/value pairs; bibliomisc, untyped bibliographic information, is their provisional treatment. Embedded base64 content and hashes are data for a tool: DocBook's imagedata points to image data by reference. A link's media type has no bibliographic element. The description is a summary, abstract, whose content model holds only paragraphs (the open content clash). The resource proposals place a resource outside the bibliography where NIST's type says so, where these parts fit.",
+      "considered": [
+        { "docbook": "remark", "fails": ["meaning"], "note": "A remark intended for a draft manuscript." },
+        { "docbook": "type", "fails": ["meaning"], "note": "The classification of a value in a program; a media type is a MIME type." }
+      ]
+    }
+  ]
+}

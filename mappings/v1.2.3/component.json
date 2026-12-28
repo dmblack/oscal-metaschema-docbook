@@ -12,7 +12,7 @@
       "sha256": "93e9d4a35a423488c909b97d3e43a9e7f5c7a3ca1320d8287d80de06c1de35d5"
     },
     "decisions": {
-      "sha256": "2f8bfdf43d9836c3de8c5678fa0a5ecad5e65d9a67109df46838f9f2b14a269b",
+      "sha256": "56e90df97cb750acc8a86cd9fd98f1d306088eca3811d19666a1f3470c83aaaa",
       "open": {
         "sha256": "29292abf256c053df3df431835ba75d4d858357b40f8279e06a1c1cc7de2f4bd"
       }
@@ -20,26 +20,41 @@
     "generator": [
       {
         "path": "src/facts.mjs",
-        "sha256": "8325313f92a3d732a31ad0f17f5aa3277bb326460727796755f2ea2f379393fa"
+        "sha256": "f0335a605f1396e8a567fe6862608c3d1371e728c65669577f5cf08829dde7b1"
       },
       {
         "path": "src/docbook-schema.mjs",
-        "sha256": "4562d0a8f07b7374ab370244c0c4a6f8a8a1ecdb8fb77ad7f619c66d339dd73f"
+        "sha256": "9df8c5917c7ac6e8fc6e9d78c9f08dd5aff0e8d483b75ca2f9b3054deb873029"
       },
       {
         "path": "src/mapping.mjs",
-        "sha256": "8a927f643aff8d51d3e0843d31349b16bd0b42a8b5af0f5283f65e7445afac9e"
+        "sha256": "5316f54078d52151b91e3736016983907e05906e2b88b47410089040e01378a9"
       },
       {
         "path": "src/render.mjs",
-        "sha256": "617249859531ef3955806bf448fc8a3effe28068a91218f3195a837ac9053cb0"
+        "sha256": "9ddfb5f449d5199547d23e223f1ceb08296e324b5bc71d396ae05f5dda366d66"
       },
       {
         "path": "scripts/generate.mjs",
-        "sha256": "d649ba22522cbce0b34b4f51bc2302bb6b2d7373683ae3af9e278537661802e5"
+        "sha256": "47079f92fb21afa7e5b8eec6b3ea59fc09fef61271deb1029bf671acc9e47747"
       }
     ]
   },
+  "principle": "Use OSCAL's declared meaning where it is known, preserve the original value and context, and use generic DocBook structures when an equivalence is not established.",
+  "kinds": [
+    {
+      "id": "source-fact",
+      "definition": "Carries something NIST declares, such as an identifier or a reference between objects, without adding meaning to it."
+    },
+    {
+      "id": "semantic",
+      "definition": "NIST's description of the OSCAL construct and the DocBook schema's definition of the element describe the same thing. Both texts are generated into the mapping, so the claim can be read and checked."
+    },
+    {
+      "id": "convention",
+      "definition": "A document-structure convention: a generic DocBook structure applied consistently to OSCAL facts where no equivalence is established. A choice, not a fact; the principle prefers it to an uncertain match."
+    }
+  ],
   "release": "v1.2.3",
   "model": "component",
   "root": "oscal-component-definition:assembly:component-definition",
@@ -49,6 +64,400 @@
     "definitions": 115,
     "clashes": 17
   },
+  "rules": [
+    {
+      "id": "general.also-literal",
+      "kind": "source-fact",
+      "applies": "A value also printed in an element that holds text but not the value's element, such as pubdate",
+      "docbook": "(text)",
+      "definition": null,
+      "uses": 1,
+      "register": "output.text-exact",
+      "why": "The also-element holds the authored value as its text, unchanged. The entry printing the value keeps its value element and datatype role."
+    },
+    {
+      "id": "general.assembly-entry",
+      "kind": "convention",
+      "applies": "Any other assembly",
+      "docbook": "varlistentry",
+      "definition": {
+        "of": "varlistentry",
+        "text": "A wrapper for a set of terms and the associated description in a variable list"
+      },
+      "uses": 18,
+      "register": "mapping.items-variablelist",
+      "why": "The term is the formal name; the listitem holds its content."
+    },
+    {
+      "id": "general.flat-records",
+      "kind": "convention",
+      "applies": "Repeated records of only flags and inline values",
+      "docbook": "seglistitem",
+      "definition": {
+        "of": "seglistitem",
+        "text": "A list item in a segmented list"
+      },
+      "uses": 11,
+      "register": "mapping.flat-records-segmentedlist",
+      "why": "A segmentedlist, one segtitle per formal name."
+    },
+    {
+      "id": "general.indexed-token",
+      "kind": "source-fact",
+      "applies": "Another flag that an index constraint indexes",
+      "docbook": "xml:id",
+      "definition": {
+        "of": "xml:id",
+        "text": "Identifies the unique ID value of the element"
+      },
+      "uses": 1,
+      "register": "identity.pointer-ids",
+      "why": "A human-oriented identifier that NIST's index names as a reference target. Not printed; whether it also prints is still to decide."
+    },
+    {
+      "id": "general.markup-line",
+      "kind": "convention",
+      "applies": "A markup-line value",
+      "docbook": "phrase",
+      "definition": {
+        "of": "phrase",
+        "text": "A span of text"
+      },
+      "uses": 10,
+      "register": "markup.semantic",
+      "why": "Rendered inline DocBook, under the markup rules."
+    },
+    {
+      "id": "general.multiline-entry",
+      "kind": "convention",
+      "applies": "Any other markup-multiline field",
+      "docbook": "varlistentry",
+      "definition": {
+        "of": "varlistentry",
+        "text": "A wrapper for a set of terms and the associated description in a variable list"
+      },
+      "uses": 25,
+      "register": "markup.semantic",
+      "why": "The listitem holds its rendered blocks."
+    },
+    {
+      "id": "general.named-assembly",
+      "kind": "convention",
+      "applies": "An assembly with a name field",
+      "docbook": "section",
+      "definition": {
+        "of": "section",
+        "text": "A recursive section"
+      },
+      "uses": 3,
+      "register": "mapping.native-docbook",
+      "why": "The section's title is the field NIST describes as the object's human-readable name."
+    },
+    {
+      "id": "general.own-uuid",
+      "kind": "source-fact",
+      "applies": "An object's own uuid flag",
+      "docbook": "xml:id",
+      "definition": {
+        "of": "xml:id",
+        "text": "Identifies the unique ID value of the element"
+      },
+      "uses": 12,
+      "register": "mapping.native-docbook",
+      "why": "NIST's machine-oriented identifier. It is the xml:id of the element printing the object, and is not printed."
+    },
+    {
+      "id": "general.reference",
+      "kind": "source-fact",
+      "applies": "A value an index-has-key constraint checks",
+      "docbook": "xref",
+      "definition": {
+        "of": "xref",
+        "text": "A cross reference to another part of the document"
+      },
+      "uses": 5,
+      "register": "mapping.reference-text",
+      "why": "NIST's index-has-key constraint declares the relationship. An xref with no text of its own when the target prints titled; a link holding the authored value when it prints untitled. What the xref displays is a convention under review (review proposal reference-display)."
+    },
+    {
+      "id": "general.root",
+      "kind": "convention",
+      "applies": "The root assembly",
+      "docbook": "article",
+      "definition": {
+        "of": "article",
+        "text": "An article"
+      },
+      "uses": 1,
+      "register": "mapping.native-docbook",
+      "why": "Not established by OSCAL, which declares no publication form. DocBook defines article as \"An article\", a component a book can contain; the schema allows it as a document's root. Whether a publication is one article or a book of them is the publication's decision (register identity.composition)."
+    },
+    {
+      "id": "general.scalar",
+      "kind": "convention",
+      "applies": "Any other scalar value",
+      "docbook": "phrase",
+      "definition": {
+        "of": "phrase",
+        "text": "A span of text"
+      },
+      "uses": 53,
+      "register": "output.datatype-role",
+      "why": "A phrase whose role is the value's datatype."
+    },
+    {
+      "id": "general.scalar-entry",
+      "kind": "convention",
+      "applies": "A flag or a scalar field",
+      "docbook": "varlistentry",
+      "definition": {
+        "of": "varlistentry",
+        "text": "A wrapper for a set of terms and the associated description in a variable list"
+      },
+      "uses": 64,
+      "register": "mapping.items-variablelist",
+      "why": "The term is the formal name; the listitem holds the value."
+    },
+    {
+      "id": "general.sectioning-assembly",
+      "kind": "convention",
+      "applies": "An assembly without a name field that contains a section",
+      "docbook": "section",
+      "definition": {
+        "of": "section",
+        "text": "A recursive section"
+      },
+      "uses": 3,
+      "register": "mapping.native-docbook",
+      "why": "Titled with its formal name."
+    },
+    {
+      "id": "general.uri",
+      "kind": "convention",
+      "applies": "A uri or uri-reference value",
+      "docbook": "link",
+      "definition": {
+        "of": "link",
+        "text": "A hypertext link"
+      },
+      "uses": 10,
+      "register": "mapping.scalar-elements",
+      "why": "Chosen from the datatype alone: NIST describes only some uri values as locations, and others as identifiers or namespaces. Under review (DocBook's uri element, review proposal uri-identifiers)."
+    },
+    {
+      "id": "match.bibliography",
+      "kind": "semantic",
+      "applies": null,
+      "docbook": "bibliography",
+      "definition": {
+        "of": "bibliography",
+        "text": "A bibliography"
+      },
+      "nist": [
+        {
+          "definition": "oscal-metadata:assembly:back-matter",
+          "text": "A collection of resources that may be referenced from within the OSCAL document instance."
+        }
+      ],
+      "for": [
+        "oscal-metadata:assembly:back-matter"
+      ],
+      "uses": 1,
+      "register": "mapping.native-docbook",
+      "why": "A collection of resources the document references."
+    },
+    {
+      "id": "match.bibliography-entry",
+      "kind": "semantic",
+      "applies": null,
+      "docbook": "biblioentry",
+      "definition": {
+        "of": "biblioentry",
+        "text": "An entry in a Bibliography"
+      },
+      "nist": [
+        {
+          "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+          "text": "A resource associated with content in the containing document instance. A resource may be directly included in the document using base64 encoding or may point to one or more equivalent internet resources."
+        }
+      ],
+      "for": [
+        "oscal-metadata:assembly:back-matter/assembly:resource"
+      ],
+      "uses": 1,
+      "register": "mapping.native-docbook",
+      "why": "A resource associated with the document."
+    },
+    {
+      "id": "match.control-label",
+      "kind": "semantic",
+      "applies": null,
+      "docbook": "label",
+      "definition": {
+        "of": "section label",
+        "text": "Specifies an identifying string for presentation purposes"
+      },
+      "nist": [
+        {
+          "definition": "oscal-component-definition:assembly:implemented-requirement",
+          "flag": "control-id",
+          "text": "A reference to a control with a corresponding id value. When referencing an externally defined control, the Control Identifier Reference must be used in the context of the external / imported OSCAL instance (e.g., uri-reference)."
+        }
+      ],
+      "for": [
+        "oscal-ssp:assembly:implemented-requirement",
+        "oscal-component-definition:assembly:implemented-requirement"
+      ],
+      "uses": 2,
+      "register": "mapping.label-attribute",
+      "why": "The section's label: an identifying string for presentation. The section's title is the formal name."
+    },
+    {
+      "id": "match.document-title",
+      "kind": "semantic",
+      "applies": null,
+      "docbook": "title",
+      "definition": {
+        "of": "title",
+        "text": "The text of the title of a section of a document or of a formal block-level element"
+      },
+      "nist": [
+        {
+          "definition": "oscal-metadata:assembly:metadata",
+          "member": "title",
+          "text": "A name given to the document, which may be used by a tool for display and navigation."
+        }
+      ],
+      "for": [
+        "oscal-metadata:assembly:metadata"
+      ],
+      "uses": 1,
+      "register": "mapping.native-docbook",
+      "why": "The document title. info entries are additional, because DocBook processing suppresses info (mapping.properties-visible)."
+    },
+    {
+      "id": "match.publication-date",
+      "kind": "semantic",
+      "applies": null,
+      "docbook": "pubdate",
+      "definition": {
+        "of": "pubdate",
+        "text": "The date of publication of a document"
+      },
+      "nist": [
+        {
+          "definition": "oscal-metadata:assembly:metadata",
+          "member": "published",
+          "text": "The date and time the document was last made available."
+        }
+      ],
+      "for": [
+        "oscal-metadata:assembly:metadata"
+      ],
+      "uses": 1,
+      "register": "mapping.scalar-elements",
+      "why": "The date the document was made available."
+    },
+    {
+      "id": "match.resource-link",
+      "kind": "convention",
+      "applies": null,
+      "docbook": null,
+      "carriedBy": "biblioentry",
+      "definition": {
+        "of": "biblioentry",
+        "text": "An entry in a Bibliography"
+      },
+      "for": [
+        "oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink"
+      ],
+      "uses": 1,
+      "register": "mapping.native-docbook",
+      "why": "An rlink has no element of its own: its parts print in the resource's bibliography entry."
+    },
+    {
+      "id": "match.resource-summary",
+      "kind": "semantic",
+      "applies": null,
+      "docbook": "abstract",
+      "definition": {
+        "of": "abstract",
+        "text": "A summary"
+      },
+      "nist": [
+        {
+          "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+          "member": "description",
+          "text": "An optional short summary of the resource used to indicate the purpose of the resource."
+        }
+      ],
+      "for": [
+        "oscal-metadata:assembly:back-matter/assembly:resource"
+      ],
+      "uses": 1,
+      "register": "presentation.suppressed-elements",
+      "why": "A summary of the resource. DocBook XSL 1.79.2 does not print it in a bibliography entry, which DocBook allows; the publication profile decides."
+    },
+    {
+      "id": "match.resource-uri",
+      "kind": "semantic",
+      "applies": null,
+      "docbook": "biblioid",
+      "class": "uri",
+      "definition": {
+        "of": "biblioid class=\"uri\"",
+        "text": "A Uniform Resource Identifier"
+      },
+      "nist": [
+        {
+          "definition": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink",
+          "flag": "href",
+          "text": "A resolvable URL pointing to the referenced resource."
+        }
+      ],
+      "for": [
+        "oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink"
+      ],
+      "uses": 1,
+      "register": "mapping.native-docbook",
+      "why": "An identifier for a document: a URL-based pointer to the resource."
+    }
+  ],
+  "nameFields": [
+    {
+      "definition": "oscal-metadata:assembly:metadata/assembly:role",
+      "field": "title",
+      "kind": "semantic",
+      "status": "decided",
+      "nist": "A name given to the role, which may be used by a tool for display and navigation.",
+      "docbook": {
+        "of": "title",
+        "text": "The text of the title of a section of a document or of a formal block-level element"
+      }
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata/assembly:party",
+      "field": "name",
+      "kind": "semantic",
+      "status": "decided",
+      "nist": "The full name of the party. This is typically the legal name associated with the party.",
+      "docbook": {
+        "of": "title",
+        "text": "The text of the title of a section of a document or of a formal block-level element"
+      }
+    },
+    {
+      "definition": "oscal-component-definition:assembly:defined-component",
+      "field": "title",
+      "kind": "semantic",
+      "status": "provisional",
+      "nist": "A human readable name for the component.",
+      "docbook": {
+        "of": "title",
+        "text": "The text of the title of a section of a document or of a formal block-level element"
+      }
+    }
+  ],
   "definitions": [
     {
       "id": "oscal-component-definition:assembly:capability",
@@ -189,7 +598,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -594,7 +1006,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -756,7 +1171,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -823,7 +1241,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -1007,7 +1428,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -1106,7 +1530,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -1279,7 +1706,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -1420,7 +1850,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -1873,7 +2306,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry",
           "clashes": [
@@ -2278,7 +2714,10 @@
           },
           "considered": {
             "closest": "date",
-            "why": "Storing a document is neither publication nor revision."
+            "why": "Storing a document is neither publication nor revision.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.scalar-entry"
         },
@@ -2304,7 +2743,11 @@
           },
           "considered": {
             "closest": "releaseinfo",
-            "why": "A revision is not a release. revnumber matches but is valid only inside revision."
+            "why": "A revision is not a release. revnumber matches but is valid only inside revision.",
+            "fails": [
+              "meaning",
+              "context"
+            ]
           },
           "rule": "general.scalar-entry"
         },
@@ -2480,7 +2923,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -2689,7 +3135,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -3022,7 +3471,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -3050,7 +3502,10 @@
       ],
       "considered": {
         "closest": "revision",
-        "why": "DocBook's revision requires a date; both OSCAL revision dates are optional."
+        "why": "DocBook's revision requires a date; both OSCAL revision dates are optional.",
+        "fails": [
+          "content"
+        ]
       },
       "flags": [],
       "members": [
@@ -3208,7 +3663,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -3357,7 +3815,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -3497,7 +3958,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -3628,7 +4092,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }
@@ -3748,7 +4215,10 @@
           },
           "considered": {
             "closest": "note, remark",
-            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+            "fails": [
+              "meaning"
+            ]
           },
           "rule": "general.multiline-entry"
         }

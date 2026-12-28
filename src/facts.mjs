@@ -64,9 +64,10 @@ export function parseTargetPath(target) {
 
 /**
  * Read one model's facts: every definition reachable from its root, with members, flags, datatypes, formal names,
- * descriptions, `in-xml` and the anchors and references that unconditional `index` and `index-has-key` constraints declare.
+ * descriptions, `in-xml`, the anchors and references that unconditional `index` and `index-has-key` constraints declare,
+ * and NIST's `allowed-values` constraints with each value's description.
  * @param {{tag: string, model: string, rootDefinitionIds: string[], graph: object}} metadata - One model's metadata.
- * @returns {{tag: string, model: string, root: object, definitions: object[], anchors: object[], references: object[], declined: object[]}} Facts.
+ * @returns {{tag: string, model: string, root: object, definitions: object[], anchors: object[], references: object[], declined: object[], allowedValues: object[]}} Facts.
  */
 export function readFacts(metadata) {
   const { graph } = metadata
@@ -133,7 +134,7 @@ export function readFacts(metadata) {
       fact.datatype = DATATYPE_ALIASES.get(datatype) ?? datatype
       if (!SUPPORTED_DATATYPES.includes(fact.datatype)) throw new FactsError(`Unsupported datatype ${fact.datatype}`, id)
     }
-    if (definition.kind === 'flag') return fact
+    if (definition.kind === 'flag') { fact.constraintIds = definition.constraintIds; return fact }
     fact.flags = definition.flagIds.map((flagId) => {
       const occurrence = record(flagId)
       rejectUnsupported(occurrence, id)
@@ -207,8 +208,9 @@ export function readFacts(metadata) {
   const root = read(record(metadata.rootDefinitionIds[0]))
   if (root.kind !== 'assembly' || !root.rootName) throw new FactsError('Root definition must be an assembly with a root name', root.id)
   const { anchors, references, declined } = readIndexes(definitions, record)
+  const allowedValues = readAllowedValues(definitions, record, clean)
   for (const definition of definitions) delete definition.constraintIds
-  return { tag: metadata.tag, model: metadata.model, root, definitions, anchors, references, declined }
+  return { tag: metadata.tag, model: metadata.model, root, definitions, anchors, references, declined, allowedValues }
 }
 
 /** Split a Metapath expression on top-level `|`, outside brackets and parentheses. */
@@ -297,4 +299,141 @@ function readIndexes(definitions, record) {
     }
   }
   return { anchors, references, declined }
+}
+
+/** Positions of top-level occurrences of a character class, outside brackets, parentheses and quoted strings. */
+function scan(text, visit) {
+  let depth = 0
+  let quote = null
+  for (let at = 0; at < text.length; at += 1) {
+    const character = text[at]
+    if (quote) { if (character === quote) quote = null; continue }
+    if (character === "'" || character === '"') { quote = character; continue }
+    if (visit(character, at, depth) === false) return
+    if (character === '[' || character === '(') depth += 1
+    else if (character === ']' || character === ')') depth -= 1
+  }
+}
+
+/**
+ * Expand a Metapath target into paths without step-level groups: `a|b` becomes two paths, and `(x|y)/z` becomes `x/z`
+ * and `y/z`. Predicates are kept as written.
+ * @param {string} target - Metapath expression.
+ * @returns {string[]} Paths.
+ */
+export function expandTarget(target) {
+  const branches = []
+  let start = 0
+  scan(target, (character, at, depth) => { if (character === '|' && depth === 0) { branches.push(target.slice(start, at)); start = at + 1 } })
+  branches.push(target.slice(start))
+  if (branches.length > 1) return branches.flatMap((branch) => expandTarget(branch.trim()))
+  // The first group that is a step (not inside a predicate) expands into its alternatives.
+  let open = -1
+  let close = -1
+  let inPredicate = 0
+  scan(target, (character, at, depth) => {
+    if (character === '[') inPredicate += 1
+    else if (character === ']') inPredicate -= 1
+    else if (character === '(' && inPredicate === 0 && open < 0) open = at
+    else if (character === ')' && inPredicate === 0 && open >= 0 && depth === 1) { close = at; return false }
+    return undefined
+  })
+  if (open < 0) return [target.trim()]
+  const inner = target.slice(open + 1, close)
+  return expandTarget(inner).flatMap((alternative) => expandTarget(`${target.slice(0, open)}${alternative}${target.slice(close + 1)}`))
+}
+
+/**
+ * Parse an expanded path into steps, each with the predicates written on it, or null for syntax this reader does not
+ * interpret. A step is `.`, a name, or a final `@flag`; `//` before a step makes it a descendant step.
+ * @param {string} path - One path from expandTarget.
+ * @returns {{descendant: boolean, name: string, predicates: string[]}[] | null} Steps.
+ */
+export function parseSteps(path) {
+  const pieces = []
+  let start = 0
+  let descendant = false
+  let rest = path.trim()
+  if (rest.startsWith('//')) { descendant = true; rest = rest.slice(2) }
+  const flush = (end) => { pieces.push({ descendant, text: rest.slice(start, end).trim() }) }
+  scan(rest, (character, at, depth) => {
+    if (character !== '/' || depth !== 0) return undefined
+    if (at < start || at === 0) return undefined
+    flush(at)
+    descendant = rest[at + 1] === '/'
+    start = at + (descendant ? 2 : 1)
+    return undefined
+  })
+  flush(rest.length)
+  const steps = []
+  for (const piece of pieces) {
+    const match = /^(\.|@?[A-Za-z_][A-Za-z0-9_.-]*)((?:\[.*\])*)$/u.exec(piece.text)
+    if (!match) return null
+    const predicates = []
+    let from = -1
+    scan(match[2], (character, index, depth) => {
+      if (character === '[' && depth === 0) from = index + 1
+      else if (character === ']' && depth === 1) predicates.push(match[2].slice(from, index).trim())
+      return undefined
+    })
+    if (match[1].startsWith('@') && piece !== pieces.at(-1)) return null
+    steps.push({ descendant: piece.descendant, name: match[1], predicates })
+  }
+  return steps
+}
+
+/**
+ * Read NIST's `allowed-values` constraints on the given definitions. Each target is expanded into paths whose steps are
+ * resolved to definitions by name; predicates are recorded as written, not evaluated, so a value list may apply only
+ * to some instances of what it selects. A constraint whose target cannot be resolved is kept with a reason.
+ * @param {object[]} definitions - Facts, each still carrying `constraintIds`.
+ * @param {(id: string) => object} record - Metadata record by id.
+ * @param {(value: string) => string} clean - Whitespace normaliser.
+ * @returns {object[]} Allowed-values facts, in definition order.
+ */
+function readAllowedValues(definitions, record, clean) {
+  const found = []
+  for (const definition of definitions) {
+    for (const constraintId of definition.constraintIds ?? []) {
+      const constraint = record(constraintId)
+      if (constraint.kind !== 'allowed-values') continue
+      const target = constraint.attributes.target?.value?.trim() ?? '.'
+      const paths = []
+      let reason = constraint.parentConstraintId ? 'nested in another constraint' : null
+      for (const path of reason ? [] : expandTarget(target)) {
+        const steps = parseSteps(path)
+        if (!steps) { reason = 'target syntax not interpreted'; break }
+        let current = [definition]
+        const conditions = []
+        let flag = null
+        for (const step of steps) {
+          for (const predicate of step.predicates) conditions.push({ step: step.name, predicate })
+          if (step.name === '.') { if (step.descendant) { reason = 'target syntax not interpreted'; break } continue }
+          if (step.name.startsWith('@')) { flag = step.name.slice(1); continue }
+          current = current.flatMap((item) => select(item, { steps: [{ names: [step.name], descendant: step.descendant }] }))
+          current = [...new Set(current)]
+        }
+        if (reason) break
+        const selects = current
+          .filter((item) => (flag ? item.flags?.some((entry) => entry.name === flag) : true))
+          .map((item) => ({ definition: item.id, ...(flag && { flag }) }))
+        paths.push({ path, selects, conditions })
+      }
+      const values = constraint.members.filter((member) => member.kind === 'enum').map((member) => ({
+        value: member.attributes.value.value,
+        description: clean(member.text ?? ''),
+        ...(member.attributes.deprecated && { deprecated: member.attributes.deprecated.value }),
+      }))
+      found.push({
+        id: constraint.attributes.id?.value ?? null,
+        context: definition.id,
+        target,
+        allowOther: constraint.attributes['allow-other']?.value === 'yes',
+        extensible: constraint.attributes.extensible?.value ?? null,
+        ...(reason ? { reason } : { paths }),
+        values,
+      })
+    }
+  }
+  return found
 }

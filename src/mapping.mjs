@@ -162,7 +162,7 @@ export function buildMapping({ facts, schema, decisions, open = new Map(), relea
     if (field.datatype === 'markup-multiline' && member.inXml === 'UNWRAPPED') return { as: 'blocks', value: valueElement(field.datatype), ...base, rule: 'general.unwrapped-prose' }
     const none = noMatchFor(parent, member.name)
     if (none) used.add(`no-match@${none.definition ?? ''}#${none.member ?? ''}`)
-    return { as: 'entry', term: { formalName: member.formalName }, value: valueElement(field.datatype), ...base, ...(none && { considered: { closest: none.closest, why: none.why } }),
+    return { as: 'entry', term: { formalName: member.formalName }, value: valueElement(field.datatype), ...base, ...(none && { considered: { closest: none.closest, why: none.why, fails: none.fails } }),
       rule: field.datatype === 'markup-multiline' ? 'general.multiline-entry' : references.length ? 'general.reference' : 'general.scalar-entry' }
   }
 
@@ -180,7 +180,7 @@ export function buildMapping({ facts, schema, decisions, open = new Map(), relea
     }))
     definitions.push({
       id: definition.id, name: definition.name, formalName: definition.formalName, description: definition.description, treatments,
-      ...(none && { considered: { closest: none.closest, why: none.why } }), flags, members,
+      ...(none && { considered: { closest: none.closest, why: none.why, fails: none.fails } }), flags, members,
     })
   }
 
@@ -272,6 +272,8 @@ export function buildMapping({ facts, schema, decisions, open = new Map(), relea
     mapping: {
       release, model, root: facts.root.id, rootKey: facts.root.rootName,
       counts: { assemblies: definitions.length, definitions: facts.definitions.length, clashes: clashes.length },
+      rules: rulesApplied(definitions, decisions, schema),
+      nameFields: nameFieldEvidence(definitions, decisions, open, schema),
       definitions,
       anchors: facts.anchors.map((anchor) => ({ definition: anchor.definition.id, flag: anchor.flag, indexes: anchor.indexes })),
       declinedConstraints: facts.declined,
@@ -299,4 +301,126 @@ function provisionalProblem(found, provisional, allows) {
   if (found.kind === 'order') return provisional.wrap === 'section' && allows('section', 'section') ? null : 'an order clash takes wrap: section'
   if (found.kind === 'name-field') return provisional.nameField === true ? null : 'a name-field clash takes nameField: true'
   return `a ${found.kind} clash takes no provisional treatment`
+}
+
+/** Every rule id a treatment, part, value or also-copy names, counted once per treatment or part. */
+function ruleUses(definitions) {
+  const uses = new Map()
+  const add = (ids) => { for (const id of new Set(ids.filter(Boolean))) uses.set(id, (uses.get(id) ?? 0) + 1) }
+  const partRules = (p) => [p.rule, p.value?.rule, p.also?.rule, p.also?.value?.rule, ...(p.flags ?? []).flatMap(partRules)]
+  for (const d of definitions) {
+    for (const t of d.treatments) add([t.rule])
+    for (const p of [...d.flags, ...d.members]) add(partRules(p))
+  }
+  return uses
+}
+
+/**
+ * The DocBook schema's definition of what a rule produces: an enumerated attribute value, an attribute, or an element.
+ * @returns {{of: string, text: string} | null} What is defined, and the schema's text.
+ */
+function docbookDefinition(rule, schema) {
+  const element = rule.carriedBy ?? rule.docbook
+  if (rule.class) {
+    const owner = rule.docbook
+    const text = schema.elements.get(owner)?.values.get('class')?.get(rule.class)
+    return text ? { of: `${owner} class="${rule.class}"`, text } : null
+  }
+  if (element === 'xml:id') return { of: 'xml:id', text: schema.elements.get('section').attributeDocs.get('xml:id') }
+  if (rule.attribute) {
+    const text = schema.elements.get(rule.section ? 'section' : element)?.attributeDocs.get(rule.docbook)
+    return text ? { of: `${rule.section ? 'section' : element} ${rule.docbook}`, text } : null
+  }
+  const text = schema.elements.get(element)?.documentation
+  return text ? { of: element, text } : null
+}
+
+/** The rules a mapping applies, in id order, each with its kind, the schema's definition of its DocBook, and its uses. */
+function rulesApplied(definitions, decisions, schema) {
+  const records = new Map()
+  for (const r of [...decisions.general, ...decisions.matches]) {
+    if (!records.has(r.id)) records.set(r.id, { ...r, for: [] })
+    if (r.definition) records.get(r.id).for.push(r.definition)
+  }
+  const entries = new Map(definitions.map((d) => [d.id, d]))
+  /** NIST's description of what a semantic match maps, in this model. */
+  const nist = (match) => {
+    const entry = entries.get(match.definition)
+    if (!entry) return null
+    const part = match.member ? entry.members.find((m) => m.jsonKey === match.member || m.name === match.member)
+      : match.flag ? entry.flags.find((f) => f.name === match.flag) : entry
+    return { definition: match.definition, ...(match.member && { member: match.member }), ...(match.flag && { flag: match.flag }), text: part.description }
+  }
+  return [...ruleUses(definitions)].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([id, uses]) => {
+    const r = records.get(id)
+    if (!r) throw new Error(`Treatment names unrecorded rule ${id}`)
+    const evidence = r.kind !== 'semantic' ? null
+      : r.datatypes ? r.datatypes.map((datatype) => ({ datatype }))
+        : decisions.matches.filter((m) => m.id === id).map(nist).filter(Boolean)
+    return {
+      id, kind: r.kind, applies: r.applies ?? null, docbook: r.carriedBy ? null : r.docbook, ...(r.carriedBy && { carriedBy: r.carriedBy }),
+      ...(r.class && { class: r.class }), definition: docbookDefinition(r, schema), ...(evidence && { nist: evidence }), ...(r.for.length && { for: r.for }),
+      uses, register: r.register, why: r.why,
+    }
+  })
+}
+
+/** The name fields a mapping applies, decided and provisional, each with NIST's description of the field. */
+export function nameFieldEvidence(definitions, decisions, open, schema) {
+  const entries = new Map(definitions.map((d) => [d.id, d]))
+  const fields = [...decisions.nameFields.map((n) => ({ ...n, status: 'decided' }))]
+  for (const entry of open.values()) {
+    const found = /^name-field:(.+)#(.+)$/u.exec(entry.id)
+    if (found && entry.provisional?.nameField) fields.push({ definition: found[1], field: found[2], kind: 'semantic', status: 'provisional' })
+  }
+  return fields.filter((n) => entries.has(n.definition)).map((n) => ({
+    definition: n.definition, field: n.field, kind: n.kind, status: n.status,
+    nist: entries.get(n.definition).members.find((m) => m.name === n.field)?.description ?? null,
+    docbook: { of: 'title', text: schema.elements.get('title').documentation },
+  }))
+}
+
+/**
+ * Check the recorded decisions against their own vocabulary, the DocBook schema and one model's OSCAL facts.
+ * A semantic rule must have both texts the claim rests on: NIST's description of what it maps, and the DocBook
+ * schema's definition of what it produces. Datatypes a semantic general rule names must be ones the facts know.
+ * @param {object} decisions - The recorded decisions.
+ * @param {{elements: Map}} schema - DocBook schema facts.
+ * @param {object} facts - One model's facts.
+ * @param {readonly string[]} datatypes - Datatypes the facts reader accepts.
+ * @returns {string[]} Problems; empty when the decisions are consistent.
+ */
+export function checkDecisions(decisions, schema, facts, datatypes) {
+  const problems = []
+  const kinds = new Set(decisions.kinds.map((k) => k.id))
+  const questions = new Set(decisions.questions.map((q) => q.id))
+  if (!decisions.principle?.text) problems.push('decisions.json records no principle')
+  const byId = new Map(facts.definitions.map((d) => [d.id, d]))
+  for (const r of [...decisions.general, ...decisions.matches]) {
+    if (!kinds.has(r.kind)) { problems.push(`Rule ${r.id} has unknown kind ${r.kind}`); continue }
+    if (!r.why) problems.push(`Rule ${r.id} gives no reason`)
+    if (r.kind !== 'semantic') continue
+    if (!r.carriedBy && !docbookDefinition(r, schema)) problems.push(`Semantic rule ${r.id}: the DocBook schema does not define ${r.docbook}${r.class ? ` class="${r.class}"` : ''}`)
+    if (!r.definition) {
+      if (!r.datatypes?.length) problems.push(`Semantic general rule ${r.id} names no datatypes`)
+      for (const t of r.datatypes ?? []) if (!datatypes.includes(t)) problems.push(`Semantic rule ${r.id} names unknown datatype ${t}`)
+      continue
+    }
+    const definition = byId.get(r.definition)
+    if (!definition) continue // another model's definition
+    const target = r.member ? definition.members?.find((m) => m.jsonKey === r.member || m.name === r.member)?.definition
+      : r.flag ? definition.flags?.find((f) => f.name === r.flag)?.definition : definition
+    if (!target) problems.push(`Semantic rule ${r.id}: ${r.definition} has no ${r.member ?? `@${r.flag}`}`)
+    else if (!target.description) problems.push(`Semantic rule ${r.id}: NIST gives no description of ${r.definition}${r.member ? `#${r.member}` : r.flag ? `#@${r.flag}` : ''}`)
+  }
+  for (const n of decisions.nameFields) {
+    if (!kinds.has(n.kind)) problems.push(`Name field for ${n.definition} has unknown kind ${n.kind}`)
+    const field = byId.get(n.definition)?.members?.find((m) => m.name === n.field)
+    if (byId.has(n.definition) && !field?.definition.description) problems.push(`Name field ${n.definition}#${n.field}: NIST gives no description`)
+  }
+  for (const n of decisions.noMatch) {
+    if (!n.fails?.length) problems.push(`No-match record ${n.definition ?? ''}#${n.member ?? ''} names no failed question`)
+    for (const q of n.fails ?? []) if (!questions.has(q)) problems.push(`No-match record ${n.definition ?? ''}#${n.member ?? ''} names unknown question ${q}`)
+  }
+  return problems
 }

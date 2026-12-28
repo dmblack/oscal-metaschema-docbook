@@ -45,13 +45,6 @@ function part(p, formalNames) {
 export function renderMapping(mapping, open, decisions) {
   const byId = new Map(mapping.definitions.map((d) => [d.id, d]))
   const formalNames = new Map(mapping.definitions.map((d) => [d.id, d.formalName]))
-  // A match recorded for several definitions shares one id: the first record explains it.
-  const rules = new Map()
-  for (const r of [...decisions.general, ...decisions.matches]) if (!rules.has(r.id)) rules.set(r.id, r)
-  const count = new Map()
-  const tally = (rule) => count.set(rule, (count.get(rule) ?? 0) + 1)
-  for (const d of mapping.definitions) { for (const t of d.treatments) tally(t.rule); for (const p of [...d.flags, ...d.members]) if (p.rule) tally(p.rule) }
-
   // Definitions in model order from the root, each once.
   const order = []
   const visit = (id) => {
@@ -72,11 +65,29 @@ export function renderMapping(mapping, open, decisions) {
   out.push(`| Decisions | ${code('decisions/decisions.json')}, sha256 ${code(mapping.inputs.decisions.sha256.slice(0, 16))}… |`, '')
   out.push(`The model reaches ${mapping.counts.definitions} definitions: ${mapping.counts.assemblies} assemblies, whose fields and flags are listed with them.`, '')
 
-  out.push('## Rules applied', '', '| Rule | Applies to | DocBook | Uses | Register rule |', '|---|---|---|---|---|')
-  for (const [id, n] of [...count].sort((a, b) => (a[0] < b[0] ? -1 : 1))) {
-    const r = rules.get(id) ?? {}
-    out.push(`| ${code(id)} | ${cell(r.applies ?? r.why)} | ${code(r.docbook ?? (r.carriedBy ? `(carried by ${r.carriedBy})` : ''))} | ${n} | ${code(r.register ?? '')} |`)
+  out.push('## Principle', '', `> ${mapping.principle}`, '')
+  out.push('Each rule is one of these kinds:', '')
+  for (const k of mapping.kinds) out.push(`- **${k.id}.** ${k.definition}`)
+  out.push('')
+  out.push('## Rules applied', '', 'The DocBook definition is read from the schema, not written by hand.', '')
+  out.push('| Rule | Kind | Applies to | DocBook | DocBook definition | Uses | Register rule |', '|---|---|---|---|---|---|---|')
+  for (const r of mapping.rules) {
+    const produced = r.carriedBy ? `(carried by ${r.carriedBy})` : `${r.docbook}${r.class ? ` class="${r.class}"` : ''}`
+    out.push(`| ${code(r.id)} | ${r.kind} | ${cell(r.applies ?? r.why)} | ${code(produced)} | ${r.definition ? `${code(r.definition.of)}: "${cell(r.definition.text)}"` : ''} | ${r.uses} | ${code(r.register ?? '')} |`)
   }
+  out.push('')
+  out.push('### Semantic rules: the two texts', '', "Each semantic rule rests on NIST's description of what it maps and DocBook's definition of what it produces. Both are generated.", '')
+  out.push('| Rule | OSCAL | NIST | DocBook |', '|---|---|---|---|')
+  for (const r of mapping.rules.filter((rule) => rule.kind === 'semantic')) {
+    for (const e of r.nist ?? []) {
+      const what = e.datatype ? `datatype ${code(e.datatype)}` : `${code(e.definition)}${e.member ? ` ${code(e.member)}` : e.flag ? ` ${code(`@${e.flag}`)}` : ''}`
+      out.push(`| ${code(r.id)} | ${what} | ${e.text ? `"${cell(e.text)}"` : e.datatype ? 'The datatype' : ''} | ${r.definition ? `${code(r.definition.of)}: "${cell(r.definition.text)}"` : ''} |`)
+    }
+  }
+  for (const n of mapping.nameFields) out.push(`| name field (${n.status}) | ${code(n.definition)} ${code(n.field)} | "${cell(n.nist ?? '')}" | ${code(n.docbook.of)}: "${cell(n.docbook.text)}" |`)
+  out.push('')
+  out.push('### Why', '')
+  for (const r of mapping.rules) out.push(`- **${code(r.id)}.** ${r.why}`)
   out.push('')
 
   out.push('## Open clashes', '', `A clash is a place where the rules and DocBook's schema disagree, or where the rules leave a choice to a person. ${mapping.clashes.length} are open.`, '')
@@ -96,11 +107,11 @@ export function renderMapping(mapping, open, decisions) {
       const element = t.element ? code(t.element) : `carried by its ${code(t.carriedBy)}`
       out.push(`| ${WHEN[t.when]} | ${element}${t.label ? `, ${code('label')} from ${code(`@${t.label.flag}`)}` : ''} | ${title} | ${code(t.rule)}${t.provisional ? ' (provisional name field)' : ''} |`)
     }
-    if (d.considered) out.push('', `Considered without a match: ${cell(d.considered.closest)}. ${cell(d.considered.why)}`)
+    if (d.considered) out.push('', `Considered without a match: ${cell(d.considered.closest)}. ${cell(d.considered.why)}${considered(d.considered, decisions)}`)
     const parts = [...d.flags.map((f) => ({ ...f, label: `@${f.name}`, card: f.required ? '1' : '0..1' })), ...d.members.map((m) => ({ ...m, label: m.jsonKey, card: `${m.min}..${m.max === 'unbounded' ? 'n' : m.max}` }))]
     if (parts.length) {
       out.push('', '| Part | Formal name | Datatype | Count | DocBook | Rule |', '|---|---|---|---|---|---|')
-      for (const p of parts) out.push(`| ${code(p.label)} | ${cell(p.formalName)} | ${p.datatype ? code(p.datatype) : ''} | ${p.card} | ${part(p, formalNames)}${p.considered ? `. Considered: ${cell(p.considered.closest)}; ${cell(p.considered.why)}` : ''} | ${p.rule ? code(p.rule) : ''} |`)
+      for (const p of parts) out.push(`| ${code(p.label)} | ${cell(p.formalName)} | ${p.datatype ? code(p.datatype) : ''} | ${p.card} | ${part(p, formalNames)}${p.considered ? `. Considered: ${cell(p.considered.closest)}; ${cell(p.considered.why)}${considered(p.considered, decisions)}` : ''} | ${p.rule ? code(p.rule) : ''} |`)
     }
     out.push('')
   }
@@ -134,4 +145,11 @@ function provisionalText(p) {
   const what = p.nameField ? 'Treated as a name field.' : p.wrap ? 'Blocks after a subsection print in a section titled with their formal name.'
     : `\`${p.element}\`${p.label ? ', each value labelled with its formal name' : ''}.`
   return `${what} ${p.why}`
+}
+
+/** The compatibility questions a considered element fails, as a sentence. */
+function considered(entry, decisions) {
+  if (!entry.fails?.length) return ''
+  const text = entry.fails.map((id) => `"${decisions.questions.find((q) => q.id === id).question}"`).join(' and ')
+  return ` Fails ${text}`
 }

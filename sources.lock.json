@@ -17,5 +17,16 @@
       "sha256": "3dcd65e1f5d9c0c891b3be204fa2bb418ce485d32310e1ca052e81d36623208e",
       "member": "docbook-5.0/rng/docbook.rng"
     }
+  },
+  "docbookXsl": {
+    "version": "1.79.2",
+    "path": "vendor/docbook-xsl/1.79.2/fo/titlepage.templates.xml",
+    "sha256": "88a2b63e7daa410191ed61c42989adbe4a9392c66a750aefe1d6ee7706e36af1",
+    "licence": "vendor/docbook-xsl/1.79.2/COPYING",
+    "archive": {
+      "url": "https://github.com/docbook/xslt10-stylesheets/releases/download/release/1.79.2/docbook-xsl-1.79.2.zip",
+      "sha256": "853dce096f5b32fe0b157d8018d8fecf92022e9c79b5947a98b365679c7e31d7",
+      "member": "docbook-xsl-1.79.2/fo/titlepage.templates.xml"
+    }
   }
 }

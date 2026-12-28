@@ -3,14 +3,18 @@ import { execFile } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import { promisify } from 'node:util'
-import { parseTargetPath, readFacts } from '../src/facts.mjs'
+import { expandTarget, parseSteps, parseTargetPath, readFacts, SUPPORTED_DATATYPES } from '../src/facts.mjs'
 import { readDocBookSchema } from '../src/docbook-schema.mjs'
-import { buildMapping } from '../src/mapping.mjs'
+import { readTitlePages } from '../src/docbook-xsl.mjs'
+import { buildMapping, checkDecisions } from '../src/mapping.mjs'
+import { buildReview, lexicalCandidates } from '../src/review.mjs'
 
 const ROOT = new URL('../', import.meta.url)
 const lock = JSON.parse(await readFile(new URL('sources.lock.json', ROOT), 'utf8'))
 const schema = readDocBookSchema(await readFile(new URL(lock.docbook.path, ROOT), 'utf8'))
 const decisions = JSON.parse(await readFile(new URL('decisions/decisions.json', ROOT), 'utf8'))
+const review = JSON.parse(await readFile(new URL('decisions/review.json', ROOT), 'utf8'))
+const titlePages = readTitlePages(await readFile(new URL(lock.docbookXsl.path, ROOT), 'utf8'))
 const [release] = lock.oscal
 const load = async (model) => readFacts((await import(`${release.package}/${release.release}/${model}`)).metadata)
 
@@ -69,4 +73,85 @@ test('a value also printed in an element that holds only text is copied as liter
   assert.deepEqual(published.also.value, { text: 'literal', rule: 'general.also-literal' })
   assert.equal(schema.elements.get('pubdate').text, true)
   assert.ok(!schema.elements.get('pubdate').children.has('phrase'))
+})
+
+test('allowed-values targets: groups and unions expand, predicates are kept as written', () => {
+  assert.deepEqual(expandTarget('a/(b|c)/@x'), ['a/b/@x', 'a/c/@x'])
+  assert.deepEqual(expandTarget("(.|s|.//b)/prop[@name='a/b']/@name"), ["./prop[@name='a/b']/@name", "s/prop[@name='a/b']/@name", ".//b/prop[@name='a/b']/@name"])
+  const steps = parseSteps(".//b/prop[has-oscal-namespace('http://x/y') and @name='type']/@value")
+  assert.deepEqual(steps.map((step) => [step.name, step.descendant]), [['.', false], ['b', true], ['prop', false], ['@value', false]])
+  assert.deepEqual(steps[2].predicates, ["has-oscal-namespace('http://x/y') and @name='type'"])
+  assert.equal(parseSteps('a + b'), null)
+})
+
+test('allowed values: each value keeps its NIST description, and allow-other is read', async () => {
+  const facts = await load('ssp')
+  const types = facts.allowedValues.find((a) => a.id === 'oscal-back-matter-resource-prop-type-values')
+  assert.equal(types.context, 'oscal-metadata:assembly:back-matter/assembly:resource')
+  assert.equal(types.allowOther, false)
+  assert.equal(types.values.length, 24)
+  assert.match(types.values.find((v) => v.value === 'law').description, /applicable law/u)
+  assert.deepEqual(types.paths[0].selects, [{ definition: 'oscal-metadata:assembly:property', flag: 'value' }])
+  const roles = facts.allowedValues.find((a) => a.id === 'oscal-metadata-responsible-party-role-ids')
+  assert.equal(roles.allowOther, true)
+  // NIST's action constraints target ./system and ./type, which are flags of action, so they select nothing.
+  const action = facts.allowedValues.filter((a) => a.context === 'oscal-metadata:assembly:action' && a.target.startsWith('./'))
+  assert.equal(action.length, 2)
+  for (const a of action) assert.deepEqual(a.paths[0].selects, [])
+})
+
+test('DocBook schema: attribute values, attribute documentation and classes', () => {
+  assert.match(schema.elements.get('systemitem').values.get('class').get('ipaddress'), /IP address/u)
+  assert.match(schema.elements.get('bibliorelation').values.get('type').get('replaces'), /supersedes/u)
+  assert.equal(schema.elements.get('section').attributeDocs.get('label'), 'Specifies an identifying string for presentation purposes')
+  assert.deepEqual(schema.resolve('db.divisions'), ['part', 'reference'])
+  assert.ok(schema.resolve('db.components').includes('article'))
+  assert.throws(() => schema.resolve('db.nothing'), /no pattern/u)
+})
+
+test('DocBook XSL title pages: what prints on an article title page', () => {
+  const article = titlePages.get('article')
+  assert.ok(article.recto.includes('pubdate') && article.recto.includes('abstract'))
+  assert.ok(!article.recto.includes('biblioid'))
+  assert.deepEqual(titlePages.get('bibliography').recto, ['title', 'subtitle', 'itermset'])
+})
+
+test('decision checks: kinds, evidence and failed questions', async () => {
+  const facts = await load('ssp')
+  assert.deepEqual(checkDecisions(decisions, schema, facts, SUPPORTED_DATATYPES), [])
+  const changed = structuredClone(decisions)
+  changed.general.find((r) => r.id === 'general.root').kind = 'opinion'
+  changed.matches.find((r) => r.id === 'match.bibliography').docbook = 'nothing'
+  delete changed.noMatch[0].fails
+  const problems = checkDecisions(changed, schema, facts, SUPPORTED_DATATYPES)
+  assert.ok(problems.some((p) => p.includes('general.root has unknown kind opinion')), problems.join('\n'))
+  assert.ok(problems.some((p) => p.includes('match.bibliography: the DocBook schema does not define nothing')), problems.join('\n'))
+  assert.ok(problems.some((p) => p.includes('names no failed question')), problems.join('\n'))
+})
+
+test('lexical search: exact names and enumerated values', () => {
+  assert.deepEqual(lexicalCandidates('set-parameter', schema), ['citetitle@pubwork=set', 'parameter', 'replaceable@class=parameter', 'set'])
+  assert.deepEqual(lexicalCandidates('remarks', schema), ['remark'])
+  assert.deepEqual(lexicalCandidates('system-security-plan', schema), [])
+})
+
+test('review: false claims, unanswered candidates and uncovered items are problems', async () => {
+  const facts = await load('ssp')
+  const { mapping } = buildMapping({ facts, schema, decisions, release: release.release, model: 'ssp' })
+  assert.deepEqual(buildReview({ facts, schema, titlePages, mapping, review, decisions }).problems, [])
+  const changed = structuredClone(review)
+  changed.proposals.find((p) => p.id === 'metadata-info').answers.content.allows.push(['info', 'section'])
+  changed.proposals.find((p) => p.id === 'metadata-info').answers.processing.printed.push(['article', 'biblioid'])
+  delete changed.proposals.find((p) => p.id === 'address-address').answers.context
+  const finding = changed.noEquivalent.find((n) => n.id === 'control-implementation')
+  finding.considered = finding.considered.filter((c) => c.docbook !== 'parameter')
+  changed.noEquivalent.find((n) => n.id === 'shared-objects').items.splice(0, 1)
+  const { problems } = buildReview({ facts, schema, titlePages, mapping, review: changed, decisions })
+  for (const expected of [
+    'claims DocBook allows section in info, but the schema does not',
+    'claims DocBook XSL prints biblioid on the article title page, but its specification does not',
+    'Review proposal address-address: no valid answer to context',
+    'lexical candidate parameter for oscal-implementation-common:assembly:set-parameter is not answered',
+    'oscal-metadata:assembly:metadata/assembly:role is in scope but has no proposal and no recorded finding',
+  ]) assert.ok(problems.some((p) => p.includes(expected)), `${expected}\n${problems.join('\n')}`)
 })
