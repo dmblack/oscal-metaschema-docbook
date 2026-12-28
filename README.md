@@ -132,6 +132,7 @@ The review is not part of the published package, which carries only the mappings
 
 - [docs/layers.md](docs/layers.md): the three-layer mapping (computed, standards, human-in-the-loop) with a generic fallback and per-entry SSSOM records: the design, every consideration raised, the choices made and what the build found.
 - [docs/standards-survey.md](docs/standards-survey.md): what other publishing and mapping practice does, with sources, and a retrospective.
+- [docs/consumption-review.md](docs/consumption-review.md): the SSP render against NIST SP 800-18r2, the ASD Blueprint and published SSPs: what a reader needs, what can change without opinion, and the held-back fixes.
 
 ## Inputs
 
