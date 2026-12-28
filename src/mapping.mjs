@@ -1,0 +1,242 @@
+/**
+ * @file Builds one model's OSCAL-to-DocBook mapping from its OSCAL facts, the DocBook schema and the recorded decisions.
+ *
+ * The generator applies decisions; it makes none. Every definition reachable from the model's root gets the
+ * treatments the general rules and recorded matches give it, in the order a converter tries them, with the condition
+ * under which each applies. Where a treatment would put an element where the DocBook schema does not allow it, or
+ * where the rules leave a choice to a person, the mapping lists a clash instead of choosing.
+ */
+
+/** Block elements oscal-docbook renders markup-multiline content into (its markup rules). */
+export const MARKUP_BLOCKS = Object.freeze(['para', 'bridgehead', 'itemizedlist', 'orderedlist', 'blockquote', 'programlisting', 'informaltable'])
+/** Inline elements oscal-docbook renders markup-line content into (its markup rules). */
+export const MARKUP_INLINES = Object.freeze(['emphasis', 'code', 'quote', 'subscript', 'superscript', 'link', 'inlinemediaobject'])
+const TITLED = new Set(['article', 'section', 'biblioentry', 'bibliography'])
+const UNTITLED = new Set(['varlistentry', 'seglistitem'])
+/** Elements DocBook 5.0 allows after a section's or article's subsections. */
+const AFTER_SECTIONS = new Set(['section', 'bibliography'])
+
+/** The element that prints a scalar value of a datatype, by the general rules. */
+function valueElement(datatype) {
+  if (datatype === 'uri' || datatype === 'uri-reference') return { element: 'link', attribute: 'xlink:href', rule: 'general.uri' }
+  if (datatype === 'ip-v4-address' || datatype === 'ip-v6-address') return { element: 'systemitem', class: 'ipaddress', rule: 'general.ip-address' }
+  if (datatype === 'markup-line') return { element: 'phrase', markup: 'inline', rule: 'general.markup-line' }
+  if (datatype === 'markup-multiline') return { element: 'para', markup: 'blocks', rule: 'general.multiline-entry' }
+  return { element: 'phrase', role: datatype, rule: 'general.scalar' }
+}
+
+/**
+ * Build one model's mapping.
+ * @param {{facts: object, schema: {elements: Map}, decisions: object, release: string, model: string}} input - Inputs.
+ * @returns {{mapping: object, used: Set<string>}} The mapping, and the decision keys it used.
+ */
+export function buildMapping({ facts, schema, decisions, release, model }) {
+  const used = new Set()
+  const byId = new Map(facts.definitions.map((definition) => [definition.id, definition]))
+  const nameFields = new Map(decisions.nameFields.map((entry) => [entry.definition, entry.field]))
+  const matchesFor = (definition, part = {}) => decisions.matches.filter((match) =>
+    match.definition === definition.id && (match.member ?? null) === (part.member ?? null) && (match.flag ?? null) === (part.flag ?? null))
+  const noMatchFor = (definition, member) => decisions.noMatch.find((entry) =>
+    (entry.definition ? entry.definition === definition.id : true) && (entry.member ?? null) === (member ?? null) && (entry.definition || entry.member))
+  const clashes = []
+  const clash = (kind, definition, part, detail) => {
+    const id = `${kind}:${definition.id}${part ? `#${part}` : ''}`
+    if (!clashes.some((entry) => entry.id === id)) clashes.push({ id, kind, definition: definition.id, ...(part && { part }), detail })
+  }
+  const allows = (parent, child) => schema.elements.get(parent)?.children.has(child) ?? false
+  const carries = (element, attribute) => schema.elements.get(element)?.attributes.has(attribute) ?? false
+
+  const assemblies = facts.definitions.filter((definition) => definition.kind === 'assembly')
+  const repeated = new Set()
+  for (const definition of assemblies) for (const member of definition.members) if (member.max > 1 && member.kind === 'assembly') repeated.add(member.definition.id)
+
+  /** Assembly treatments that do not depend on other assemblies: root, matches, name fields. */
+  const fixed = new Map()
+  for (const definition of assemblies) {
+    const treatments = []
+    const matches = matchesFor(definition)
+    const label = decisions.matches.find((match) => match.definition === definition.id && match.section)
+    if (definition === facts.root) treatments.push({ when: 'always', element: 'article', rule: 'general.root' })
+    else if (matches.length) for (const match of matches) {
+      used.add(`${match.id}@${match.definition}`)
+      treatments.push(match.carriedBy ? { when: 'always', element: null, carriedBy: match.carriedBy, rule: match.id } : { when: 'always', element: match.docbook, rule: match.id })
+    }
+    else if (label) { used.add(`${label.id}@${label.definition}`); treatments.push({ when: 'always', element: 'section', title: { formalName: definition.formalName }, label: { flag: label.flag }, rule: label.id }) }
+    if (!treatments.length && nameFields.has(definition.id)) {
+      const field = nameFields.get(definition.id)
+      used.add(`name-field@${definition.id}`)
+      if (!definition.members.some((member) => member.name === field && member.kind === 'field')) throw new Error(`Name field ${field} is not a field of ${definition.id}`)
+      const required = definition.members.find((member) => member.name === field).min > 0
+      treatments.push({ when: required ? 'always' : 'name-field-present', element: 'section', title: { member: field }, rule: 'general.named-assembly' })
+    }
+    fixed.set(definition.id, treatments)
+  }
+  /** Whether an assembly can print as a section, to a fixed point over containment. */
+  const canSection = new Set(assemblies.filter((definition) => fixed.get(definition.id).some((t) => t.element === 'section' || t.element === 'article')).map((d) => d.id))
+  for (let changed = true; changed;) {
+    changed = false
+    for (const definition of assemblies) {
+      if (canSection.has(definition.id) || fixed.get(definition.id).some((t) => t.when === 'always')) continue
+      if (definition.members.some((member) => member.kind === 'assembly' && canSection.has(member.definition.id))) { canSection.add(definition.id); changed = true }
+    }
+  }
+  /** Whether an assembly always prints as a section: by its own treatment, or because a required member always does. */
+  const alwaysSection = new Set(assemblies.filter((d) => fixed.get(d.id).some((t) => t.when === 'always' && (t.element === 'section' || t.element === 'article'))).map((d) => d.id))
+  for (let changed = true; changed;) {
+    changed = false
+    for (const definition of assemblies) {
+      if (alwaysSection.has(definition.id) || fixed.get(definition.id).some((t) => t.when === 'always')) continue
+      if (definition.members.some((member) => member.min > 0 && member.kind === 'assembly' && alwaysSection.has(member.definition.id))) { alwaysSection.add(definition.id); changed = true }
+    }
+  }
+  const inlineField = (member) => member.kind === 'field' && member.max === 1 && member.definition.datatype !== 'markup-multiline' && !member.definition.flags.length
+  const treatmentsOf = new Map()
+  for (const definition of assemblies) {
+    const treatments = [...fixed.get(definition.id)]
+    if (!treatments.some((t) => t.when === 'always') && alwaysSection.has(definition.id))
+      treatments.push({ when: 'always', element: 'section', title: { formalName: definition.formalName }, rule: 'general.sectioning-assembly' })
+    if (!treatments.some((t) => t.when === 'always')) {
+      if (definition.members.some((member) => member.kind === 'assembly' && canSection.has(member.definition.id)))
+        treatments.push({ when: 'contains-section', element: 'section', title: { formalName: definition.formalName }, rule: 'general.sectioning-assembly' })
+      if (repeated.has(definition.id) && definition.members.every((member) => member.min === 0 || inlineField(member)))
+        treatments.push({ when: 'repeated-and-flat', element: 'seglistitem', rule: 'general.flat-records' })
+      treatments.push({ when: 'otherwise', element: 'varlistentry', term: { formalName: definition.formalName }, rule: 'general.assembly-entry' })
+    }
+    treatmentsOf.set(definition.id, treatments)
+  }
+
+  /** Index target titles, for references. */
+  const targetKind = (index) => {
+    const elements = facts.anchors.filter((anchor) => anchor.indexes.includes(index)).flatMap((anchor) => (treatmentsOf.get(anchor.definition.id) ?? []).map((t) => t.element))
+    if (!elements.length) return { element: 'link', text: 'authored value', rule: 'general.reference', note: 'NIST declares no unconditional index for this key, so no target is known.' }
+    if (elements.every((element) => TITLED.has(element))) return { element: 'xref', text: 'generated', rule: 'general.reference' }
+    if (elements.every((element) => UNTITLED.has(element))) return { element: 'link', attribute: 'linkend', text: 'authored value', rule: 'general.reference' }
+    return { element: 'xref or link', text: 'generated when the target prints titled, otherwise the authored value', rule: 'general.reference' }
+  }
+  const referencesOf = (definition, key) => facts.references.filter((reference) => reference.definition === definition &&
+    (key.flag ? reference.flag === key.flag : key.field ? reference.field === key.field : reference.value === true))
+    .map((reference) => ({ index: reference.index, context: reference.context, ...targetKind(reference.index) }))
+
+  /** A flag's treatment within its parent. */
+  const flagTreatment = (parent, flag) => {
+    const datatype = flag.definition.datatype
+    const match = matchesFor(parent, { flag: flag.name })[0]
+    const references = referencesOf(parent, { flag: flag.name })
+    if (match) { used.add(`${match.id}@${match.definition}`); return { as: match.attribute ? 'attribute' : 'element', element: match.docbook, ...(match.class && { class: match.class }), rule: match.id } }
+    if (parent.kind === 'assembly' && flag.name === 'uuid' && datatype === 'uuid') return { as: 'xml:id', printed: false, rule: 'general.own-uuid' }
+    if (facts.anchors.some((anchor) => anchor.definition === parent && anchor.flag === flag.name)) return { as: 'xml:id', printed: false, rule: 'general.indexed-token' }
+    const value = valueElement(datatype)
+    return { as: 'entry', term: { formalName: flag.formalName }, value, ...(references.length && { references }), rule: references.length ? 'general.reference' : 'general.scalar-entry' }
+  }
+  /** A field member's treatment within its parent. */
+  const fieldTreatment = (parent, member) => {
+    const field = member.definition
+    const match = matchesFor(parent, { member: member.jsonKey })[0] ?? matchesFor(parent, { member: member.name })[0]
+    const references = [...referencesOf(field, { value: true }), ...referencesOf(parent, { field: member.name })]
+    const flags = field.flags.map((flag) => ({ name: flag.name, formalName: flag.formalName, datatype: flag.definition.datatype, ...flagTreatment(field, flag) }))
+    const base = { ...(flags.length && { flags }), ...(references.length && { references }) }
+    if (match) {
+      used.add(`${match.id}@${match.definition}`)
+      const matched = { element: match.docbook, ...(match.in && { in: match.in }), rule: match.id }
+      if (!match.also) return { as: 'element', ...matched, value: valueElement(field.datatype), ...base }
+      return { as: 'entry', term: { formalName: member.formalName }, value: valueElement(field.datatype), also: matched, ...base, rule: 'general.scalar-entry' }
+    }
+    if (field.datatype === 'markup-multiline' && member.inXml === 'UNWRAPPED') return { as: 'blocks', value: valueElement(field.datatype), ...base, rule: 'general.unwrapped-prose' }
+    const none = noMatchFor(parent, member.name)
+    if (none) used.add(`no-match@${none.definition ?? ''}#${none.member ?? ''}`)
+    return { as: 'entry', term: { formalName: member.formalName }, value: valueElement(field.datatype), ...base, ...(none && { considered: { closest: none.closest, why: none.why } }),
+      rule: field.datatype === 'markup-multiline' ? 'general.multiline-entry' : references.length ? 'general.reference' : 'general.scalar-entry' }
+  }
+
+  const definitions = []
+  for (const definition of [...facts.definitions].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
+    if (definition.kind !== 'assembly') continue
+    const treatments = treatmentsOf.get(definition.id)
+    const none = noMatchFor(definition)
+    if (none) used.add(`no-match@${none.definition ?? ''}#${none.member ?? ''}`)
+    const flags = definition.flags.map((flag) => ({ name: flag.name, formalName: flag.formalName, datatype: flag.definition.datatype, description: flag.definition.description, ...flagTreatment(definition, flag) }))
+    const members = definition.members.map((member) => ({
+      name: member.name, jsonKey: member.jsonKey, kind: member.kind, definition: member.definition.id, formalName: member.formalName,
+      description: member.definition.description, min: member.min, max: member.max === Number.POSITIVE_INFINITY ? 'unbounded' : member.max,
+      ...(member.kind === 'field' ? { datatype: member.definition.datatype, ...(member.inXml && { inXml: member.inXml }), ...fieldTreatment(definition, member) } : { as: 'assembly' }),
+    }))
+    definitions.push({
+      id: definition.id, name: definition.name, formalName: definition.formalName, description: definition.description, treatments,
+      ...(none && { considered: { closest: none.closest, why: none.why } }), flags, members,
+    })
+  }
+
+  // Clashes: placements DocBook's schema does not allow, model order DocBook cannot keep, and choices left to a person.
+  const containerOf = (treatment) => treatment.carriedBy ?? (treatment.element === 'varlistentry' ? 'listitem' : treatment.element === 'seglistitem' ? 'seg' : treatment.element)
+  const listOf = (element) => ({ varlistentry: 'variablelist', seglistitem: 'segmentedlist' })[element] ?? element
+  for (const entry of definitions) {
+    const definition = byId.get(entry.id)
+    for (const treatment of entry.treatments) {
+      if (treatment.label && !carries(treatment.element, 'label')) clash('placement', definition, treatment.label.flag, `${treatment.element} has no label attribute`)
+      if (treatment.element === 'seglistitem') continue
+      const container = containerOf(treatment)
+      let sectionSeen = null
+      const later = []
+      const place = (part, child, why) => { if (!allows(container, child)) clash('placement', definition, part, `${container} cannot contain ${child}${why ? ` (${why})` : ''}`) }
+      for (const flag of entry.flags) {
+        if (flag.as === 'entry') place(`@${flag.name}`, 'variablelist')
+        else if (flag.as === 'element') place(`@${flag.name}`, flag.element, flag.rule)
+        else if (flag.as === 'attribute' && !treatment.label && !carries(container, flag.element)) clash('placement', definition, `@${flag.name}`, `${container} has no ${flag.element} attribute`)
+      }
+      for (const member of entry.members) {
+        if (member.kind === 'field') {
+          if (member.as === 'element') {
+            if (member.in) { if (!allows(member.in, member.element)) clash('placement', definition, member.jsonKey, `${member.in} cannot contain ${member.element}`) }
+            else place(member.jsonKey, member.element, member.rule)
+            if (member.value?.markup === 'blocks') {
+              const refused = MARKUP_BLOCKS.filter((block) => !allows(member.element, block))
+              if (refused.length) clash('content', definition, member.jsonKey, `${member.element} cannot contain ${refused.join(', ')}, which markup-multiline can render`)
+            }
+          } else if (member.as === 'blocks') for (const block of MARKUP_BLOCKS) place(member.jsonKey, block)
+          else place(member.jsonKey, 'variablelist')
+          if (member.also && !allows(member.also.in, member.also.element)) clash('placement', definition, member.jsonKey, `${member.also.in} cannot contain ${member.also.element}`)
+          if (sectionSeen) later.push(member.jsonKey)
+          continue
+        }
+        const target = treatmentsOf.get(member.definition)
+        for (const t of target) if (t.carriedBy && t.carriedBy !== container) clash('placement', definition, member.jsonKey, `${member.jsonKey} is carried by a ${t.carriedBy}, but here it is in a ${container}`)
+        // An entry is the treatment for an instance none of whose members prints as a section.
+        const entryOnly = treatment.when === 'otherwise' && entry.treatments.some((t) => t.when === 'contains-section')
+        const elements = [...new Set(target.filter((t) => t.element).map((t) => listOf(t.element)))].filter((element) => !(entryOnly && element === 'section'))
+        for (const element of elements) place(member.jsonKey, element)
+        if (sectionSeen && elements.some((element) => !AFTER_SECTIONS.has(element))) later.push(member.jsonKey)
+        if (elements.includes('section')) sectionSeen ??= member.jsonKey
+      }
+      if ((treatment.element === 'section' || treatment.element === 'article') && later.length)
+        clash('order', definition, null, `NIST's model order puts ${later.join(', ')} after ${sectionSeen}, which can print as a section; DocBook places a section's blocks before its subsections`)
+    }
+    const nameField = definition.members.find((member) => member.kind === 'field' && (member.name === 'title' || member.name === 'name'))
+    if (nameField && !nameFields.has(definition.id) && !entry.treatments.some((t) => t.when === 'always') && !matchesFor(definition, { member: nameField.jsonKey }).length)
+      clash('name-field', definition, nameField.jsonKey, `Has a ${nameField.name} field, not yet decided as a name field: NIST describes it as "${nameField.definition.description ?? ''}"`)
+  }
+  // Values and inline markup placed in the fixed DocBook containers.
+  for (const [container, child] of [['para', 'phrase'], ['para', 'link'], ['para', 'xref'], ['para', 'systemitem'], ['seg', 'phrase'], ['seg', 'link'], ['seg', 'xref'], ['seg', 'systemitem'],
+    ['variablelist', 'varlistentry'], ['varlistentry', 'term'], ['varlistentry', 'listitem'], ['listitem', 'para'], ['segmentedlist', 'segtitle'], ['segmentedlist', 'seglistitem'], ['seglistitem', 'seg'],
+    ['article', 'info'], ['section', 'title'], ...MARKUP_INLINES.flatMap((inline) => [['title', inline], ['phrase', inline], ['seg', inline], ['para', inline]])])
+    if (!allows(container, child)) clashes.push({ id: `placement:docbook:${container}>${child}`, kind: 'placement', definition: null, detail: `${container} cannot contain ${child}` })
+
+  const docbookUsed = new Set(['article', 'info', 'title', 'section', 'variablelist', 'varlistentry', 'term', 'listitem', 'para', 'segmentedlist', 'segtitle', 'seglistitem', 'seg', 'phrase', 'link', 'xref', 'systemitem'])
+  for (const entry of definitions) {
+    for (const t of entry.treatments) if (t.element) docbookUsed.add(t.element)
+    for (const part of [...entry.flags, ...entry.members]) { if (part.element && part.as !== 'attribute') docbookUsed.add(part.element); if (part.also) docbookUsed.add(part.also.element) }
+  }
+  const docbook = [...docbookUsed].filter((name) => schema.elements.has(name)).sort().map((name) => ({ element: name, documentation: schema.elements.get(name).documentation }))
+  clashes.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  return {
+    used,
+    mapping: {
+      release, model, root: facts.root.id,
+      counts: { assemblies: definitions.length, definitions: facts.definitions.length, clashes: clashes.length },
+      definitions,
+      anchors: facts.anchors.map((anchor) => ({ definition: anchor.definition.id, flag: anchor.flag, indexes: anchor.indexes })),
+      declinedConstraints: facts.declined,
+      clashes,
+      docbook,
+    },
+  }
+}

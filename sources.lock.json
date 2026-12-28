@@ -1,0 +1,21 @@
+{
+  "version": "1",
+  "oscal": [
+    {
+      "release": "v1.2.3",
+      "package": "oscal-metaschema-typescript-v1.2.3",
+      "packageVersion": "2026.12.9-rc.1",
+      "models": ["component", "ssp"]
+    }
+  ],
+  "docbook": {
+    "version": "5.0",
+    "path": "vendor/docbook/5.0/docbook.rng",
+    "sha256": "93e9d4a35a423488c909b97d3e43a9e7f5c7a3ca1320d8287d80de06c1de35d5",
+    "archive": {
+      "url": "https://archive.docbook.org/xml/5.0/docbook-5.0.zip",
+      "sha256": "3dcd65e1f5d9c0c891b3be204fa2bb418ce485d32310e1ca052e81d36623208e",
+      "member": "docbook-5.0/rng/docbook.rng"
+    }
+  }
+}

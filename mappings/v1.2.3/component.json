@@ -1,0 +1,3901 @@
+{
+  "format": "oscal-metaschema-docbook/1",
+  "inputs": {
+    "oscal": {
+      "release": "v1.2.3",
+      "package": "oscal-metaschema-typescript-v1.2.3",
+      "packageVersion": "2026.12.9-rc.1",
+      "model": "component"
+    },
+    "docbook": {
+      "version": "5.0",
+      "sha256": "93e9d4a35a423488c909b97d3e43a9e7f5c7a3ca1320d8287d80de06c1de35d5"
+    },
+    "decisions": {
+      "sha256": "906055ed9c5a8a711f10cfebbae40a1b4a237ea8ef9e7f6a9d094a59f5b44028"
+    },
+    "generator": [
+      {
+        "path": "src/facts.mjs",
+        "sha256": "8325313f92a3d732a31ad0f17f5aa3277bb326460727796755f2ea2f379393fa"
+      },
+      {
+        "path": "src/docbook-schema.mjs",
+        "sha256": "6a7c83c0281560f27125c4a70d5b34691224dcd1998a9abe93f3722dc4c04486"
+      },
+      {
+        "path": "src/mapping.mjs",
+        "sha256": "d7951418a8ffbc625280b53c06b12b64bac6324e510aaead6348c1d3f1020235"
+      },
+      {
+        "path": "src/render.mjs",
+        "sha256": "a502519ac017a4a72e4679b91f2dde2ba9c0df395727d44bae2aee1bddb772eb"
+      },
+      {
+        "path": "scripts/generate.mjs",
+        "sha256": "19a1a8a5555d9c5a75dcd4c9fff380a61a0f222217c5ee3015b699c5c99d533e"
+      }
+    ]
+  },
+  "release": "v1.2.3",
+  "model": "component",
+  "root": "oscal-component-definition:assembly:component-definition",
+  "counts": {
+    "assemblies": 26,
+    "definitions": 115,
+    "clashes": 17
+  },
+  "definitions": [
+    {
+      "id": "oscal-component-definition:assembly:capability",
+      "name": "capability",
+      "formalName": "Capability",
+      "description": "A grouping of other components and/or capabilities.",
+      "treatments": [
+        {
+          "when": "contains-section",
+          "element": "section",
+          "title": {
+            "formalName": "Capability"
+          },
+          "rule": "general.sectioning-assembly"
+        },
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Capability"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "uuid",
+          "formalName": "Capability Identifier",
+          "datatype": "uuid",
+          "description": "Provides a globally unique means to identify a given capability.",
+          "as": "xml:id",
+          "printed": false,
+          "rule": "general.own-uuid"
+        },
+        {
+          "name": "name",
+          "formalName": "Capability Name",
+          "datatype": "string",
+          "description": "The capability's human-readable name.",
+          "as": "entry",
+          "term": {
+            "formalName": "Capability Name"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "description",
+          "jsonKey": "description",
+          "kind": "field",
+          "definition": "oscal-component-definition:assembly:capability/field:description",
+          "formalName": "Capability Description",
+          "description": "A summary of the capability.",
+          "min": 1,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Capability Description"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "rule": "general.multiline-entry"
+        },
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "link",
+          "jsonKey": "links",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:link",
+          "formalName": "Link",
+          "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "incorporates-component",
+          "jsonKey": "incorporates-components",
+          "kind": "assembly",
+          "definition": "oscal-component-definition:assembly:incorporates-component",
+          "formalName": "Incorporates Component",
+          "description": "The collection of components comprising this capability.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "control-implementation",
+          "jsonKey": "control-implementations",
+          "kind": "assembly",
+          "definition": "oscal-component-definition:assembly:control-implementation",
+          "formalName": "Control Implementation Set",
+          "description": "Defines how the component or capability supports a set of controls.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-component-definition:assembly:component-definition",
+      "name": "component-definition",
+      "formalName": "Component Definition",
+      "description": "A collection of component descriptions, which may optionally be grouped by capability.",
+      "treatments": [
+        {
+          "when": "always",
+          "element": "article",
+          "rule": "general.root"
+        }
+      ],
+      "flags": [
+        {
+          "name": "uuid",
+          "formalName": "Component Definition Universally Unique Identifier",
+          "datatype": "uuid",
+          "description": "Provides a globally unique means to identify a given component definition instance.",
+          "as": "xml:id",
+          "printed": false,
+          "rule": "general.own-uuid"
+        }
+      ],
+      "members": [
+        {
+          "name": "metadata",
+          "jsonKey": "metadata",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:metadata",
+          "formalName": "Document Metadata",
+          "description": "Provides information about the containing document, and defines concepts that are shared across the document.",
+          "min": 1,
+          "max": 1,
+          "as": "assembly"
+        },
+        {
+          "name": "import-component-definition",
+          "jsonKey": "import-component-definitions",
+          "kind": "assembly",
+          "definition": "oscal-component-definition:assembly:import-component-definition",
+          "formalName": "Import Component Definition",
+          "description": "Loads a component definition from another resource.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "component",
+          "jsonKey": "components",
+          "kind": "assembly",
+          "definition": "oscal-component-definition:assembly:defined-component",
+          "formalName": "Component",
+          "description": "A defined component that can be part of an implemented system.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "capability",
+          "jsonKey": "capabilities",
+          "kind": "assembly",
+          "definition": "oscal-component-definition:assembly:capability",
+          "formalName": "Capability",
+          "description": "A grouping of other components and/or capabilities.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "back-matter",
+          "jsonKey": "back-matter",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:back-matter",
+          "formalName": "Back matter",
+          "description": "A collection of resources that may be referenced from within the OSCAL document instance.",
+          "min": 0,
+          "max": 1,
+          "as": "assembly"
+        }
+      ]
+    },
+    {
+      "id": "oscal-component-definition:assembly:control-implementation",
+      "name": "control-implementation",
+      "formalName": "Control Implementation Set",
+      "description": "Defines how the component or capability supports a set of controls.",
+      "treatments": [
+        {
+          "when": "always",
+          "element": "section",
+          "title": {
+            "formalName": "Control Implementation Set"
+          },
+          "rule": "general.sectioning-assembly"
+        }
+      ],
+      "flags": [
+        {
+          "name": "uuid",
+          "formalName": "Control Implementation Set Identifier",
+          "datatype": "uuid",
+          "description": "Provides a means to identify a set of control implementations that are supported by a given component or capability.",
+          "as": "xml:id",
+          "printed": false,
+          "rule": "general.own-uuid"
+        },
+        {
+          "name": "source",
+          "formalName": "Source Resource Reference",
+          "datatype": "uri-reference",
+          "description": "A reference to an OSCAL catalog or profile providing the referenced control or subcontrol definition.",
+          "as": "entry",
+          "term": {
+            "formalName": "Source Resource Reference"
+          },
+          "value": {
+            "element": "link",
+            "attribute": "xlink:href",
+            "rule": "general.uri"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "description",
+          "jsonKey": "description",
+          "kind": "field",
+          "definition": "oscal-component-definition:assembly:control-implementation/field:description",
+          "formalName": "Control Implementation Description",
+          "description": "A description of how the specified set of controls are implemented for the containing component or capability.",
+          "min": 1,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Control Implementation Description"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "rule": "general.multiline-entry"
+        },
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "link",
+          "jsonKey": "links",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:link",
+          "formalName": "Link",
+          "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "set-parameter",
+          "jsonKey": "set-parameters",
+          "kind": "assembly",
+          "definition": "oscal-implementation-common:assembly:set-parameter",
+          "formalName": "Set Parameter Value",
+          "description": "Identifies the parameter that will be set by the enclosed value.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "implemented-requirement",
+          "jsonKey": "implemented-requirements",
+          "kind": "assembly",
+          "definition": "oscal-component-definition:assembly:implemented-requirement",
+          "formalName": "Control Implementation",
+          "description": "Describes how the containing component or capability implements an individual control.",
+          "min": 1,
+          "max": "unbounded",
+          "as": "assembly"
+        }
+      ]
+    },
+    {
+      "id": "oscal-component-definition:assembly:defined-component",
+      "name": "defined-component",
+      "formalName": "Component",
+      "description": "A defined component that can be part of an implemented system.",
+      "treatments": [
+        {
+          "when": "contains-section",
+          "element": "section",
+          "title": {
+            "formalName": "Component"
+          },
+          "rule": "general.sectioning-assembly"
+        },
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Component"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "uuid",
+          "formalName": "Component Identifier",
+          "datatype": "uuid",
+          "description": "Provides a globally unique means to identify a given component.",
+          "as": "xml:id",
+          "printed": false,
+          "rule": "general.own-uuid"
+        },
+        {
+          "name": "type",
+          "formalName": "Component Type",
+          "datatype": "string",
+          "description": "A category describing the purpose of the component.",
+          "as": "entry",
+          "term": {
+            "formalName": "Component Type"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "title",
+          "jsonKey": "title",
+          "kind": "field",
+          "definition": "oscal-component-definition:assembly:defined-component/field:title",
+          "formalName": "Component Title",
+          "description": "A human readable name for the component.",
+          "min": 1,
+          "max": 1,
+          "datatype": "markup-line",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Component Title"
+          },
+          "value": {
+            "element": "phrase",
+            "markup": "inline",
+            "rule": "general.markup-line"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "description",
+          "jsonKey": "description",
+          "kind": "field",
+          "definition": "oscal-component-definition:assembly:defined-component/field:description",
+          "formalName": "Component Description",
+          "description": "A description of the component, including information about its function.",
+          "min": 1,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Component Description"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "rule": "general.multiline-entry"
+        },
+        {
+          "name": "purpose",
+          "jsonKey": "purpose",
+          "kind": "field",
+          "definition": "oscal-component-definition:assembly:defined-component/field:purpose",
+          "formalName": "Purpose",
+          "description": "A summary of the technological or business purpose of the component.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-line",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Purpose"
+          },
+          "value": {
+            "element": "phrase",
+            "markup": "inline",
+            "rule": "general.markup-line"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "link",
+          "jsonKey": "links",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:link",
+          "formalName": "Link",
+          "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "responsible-role",
+          "jsonKey": "responsible-roles",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:responsible-role",
+          "formalName": "Responsible Role",
+          "description": "A reference to a role with responsibility for performing a function relative to the containing object, optionally associated with a set of persons and/or organizations that perform that role.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "protocol",
+          "jsonKey": "protocols",
+          "kind": "assembly",
+          "definition": "oscal-implementation-common:assembly:protocol",
+          "formalName": "Service Protocol Information",
+          "description": "Information about the protocol used to provide a service.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "control-implementation",
+          "jsonKey": "control-implementations",
+          "kind": "assembly",
+          "definition": "oscal-component-definition:assembly:control-implementation",
+          "formalName": "Control Implementation Set",
+          "description": "Defines how the component or capability supports a set of controls.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-component-definition:assembly:implemented-requirement",
+      "name": "implemented-requirement",
+      "formalName": "Control Implementation",
+      "description": "Describes how the containing component or capability implements an individual control.",
+      "treatments": [
+        {
+          "when": "always",
+          "element": "section",
+          "title": {
+            "formalName": "Control Implementation"
+          },
+          "label": {
+            "flag": "control-id"
+          },
+          "rule": "match.control-label"
+        }
+      ],
+      "flags": [
+        {
+          "name": "uuid",
+          "formalName": "Control Implementation Identifier",
+          "datatype": "uuid",
+          "description": "Provides a globally unique means to identify a given control implementation by a component.",
+          "as": "xml:id",
+          "printed": false,
+          "rule": "general.own-uuid"
+        },
+        {
+          "name": "control-id",
+          "formalName": "Control Identifier Reference",
+          "datatype": "token",
+          "description": "A reference to a control with a corresponding id value. When referencing an externally defined control, the Control Identifier Reference must be used in the context of the external / imported OSCAL instance (e.g., uri-reference).",
+          "as": "attribute",
+          "element": "label",
+          "rule": "match.control-label"
+        }
+      ],
+      "members": [
+        {
+          "name": "description",
+          "jsonKey": "description",
+          "kind": "field",
+          "definition": "oscal-component-definition:assembly:implemented-requirement/field:description",
+          "formalName": "Control Implementation Description",
+          "description": "A suggestion from the supplier (e.g., component vendor or author) for how the specified control may be implemented if the containing component or capability is instantiated in a system security plan.",
+          "min": 1,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Control Implementation Description"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "rule": "general.multiline-entry"
+        },
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "link",
+          "jsonKey": "links",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:link",
+          "formalName": "Link",
+          "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "set-parameter",
+          "jsonKey": "set-parameters",
+          "kind": "assembly",
+          "definition": "oscal-implementation-common:assembly:set-parameter",
+          "formalName": "Set Parameter Value",
+          "description": "Identifies the parameter that will be set by the enclosed value.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "responsible-role",
+          "jsonKey": "responsible-roles",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:responsible-role",
+          "formalName": "Responsible Role",
+          "description": "A reference to a role with responsibility for performing a function relative to the containing object, optionally associated with a set of persons and/or organizations that perform that role.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "statement",
+          "jsonKey": "statements",
+          "kind": "assembly",
+          "definition": "oscal-component-definition:assembly:statement",
+          "formalName": "Control Statement Implementation",
+          "description": "Identifies which statements within a control are addressed.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-component-definition:assembly:import-component-definition",
+      "name": "import-component-definition",
+      "formalName": "Import Component Definition",
+      "description": "Loads a component definition from another resource.",
+      "treatments": [
+        {
+          "when": "repeated-and-flat",
+          "element": "seglistitem",
+          "rule": "general.flat-records"
+        },
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Import Component Definition"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "href",
+          "formalName": "Hyperlink Reference",
+          "datatype": "uri-reference",
+          "description": "A link to a resource that defines a set of components and/or capabilities to import into this collection.",
+          "as": "entry",
+          "term": {
+            "formalName": "Hyperlink Reference"
+          },
+          "value": {
+            "element": "link",
+            "attribute": "xlink:href",
+            "rule": "general.uri"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-component-definition:assembly:incorporates-component",
+      "name": "incorporates-component",
+      "formalName": "Incorporates Component",
+      "description": "The collection of components comprising this capability.",
+      "treatments": [
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Incorporates Component"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "component-uuid",
+          "formalName": "Component Reference",
+          "datatype": "uuid",
+          "description": "A machine-oriented identifier reference to a component.",
+          "as": "entry",
+          "term": {
+            "formalName": "Component Reference"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "uuid",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "description",
+          "jsonKey": "description",
+          "kind": "field",
+          "definition": "oscal-component-definition:assembly:incorporates-component/field:description",
+          "formalName": "Component Description",
+          "description": "A description of the component, including information about its function.",
+          "min": 1,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Component Description"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-component-definition:assembly:statement",
+      "name": "statement",
+      "formalName": "Control Statement Implementation",
+      "description": "Identifies which statements within a control are addressed.",
+      "treatments": [
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Control Statement Implementation"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "statement-id",
+          "formalName": "Control Statement Reference",
+          "datatype": "token",
+          "description": "A human-oriented identifier reference to a control statement.",
+          "as": "entry",
+          "term": {
+            "formalName": "Control Statement Reference"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "token",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "uuid",
+          "formalName": "Control Statement Reference Universally Unique Identifier",
+          "datatype": "uuid",
+          "description": "A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this control statement elsewhere in this or other OSCAL instances. The UUID of the control statement in the source OSCAL instance is sufficient to reference the data item locally or globally (e.g., in an imported OSCAL instance).",
+          "as": "xml:id",
+          "printed": false,
+          "rule": "general.own-uuid"
+        }
+      ],
+      "members": [
+        {
+          "name": "description",
+          "jsonKey": "description",
+          "kind": "field",
+          "definition": "oscal-component-definition:assembly:statement/field:description",
+          "formalName": "Statement Implementation Description",
+          "description": "A summary of how the containing control statement is implemented by the component or capability.",
+          "min": 1,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Statement Implementation Description"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "rule": "general.multiline-entry"
+        },
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "link",
+          "jsonKey": "links",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:link",
+          "formalName": "Link",
+          "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "responsible-role",
+          "jsonKey": "responsible-roles",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:responsible-role",
+          "formalName": "Responsible Role",
+          "description": "A reference to a role with responsibility for performing a function relative to the containing object, optionally associated with a set of persons and/or organizations that perform that role.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-implementation-common:assembly:port-range",
+      "name": "port-range",
+      "formalName": "Port Range",
+      "description": "Where applicable this is the transport layer protocol port range an IPv4-based or IPv6-based service uses.",
+      "treatments": [
+        {
+          "when": "repeated-and-flat",
+          "element": "seglistitem",
+          "rule": "general.flat-records"
+        },
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Port Range"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "start",
+          "formalName": "Start",
+          "datatype": "non-negative-integer",
+          "description": "Indicates the starting port number in a port range for a transport layer protocol",
+          "as": "entry",
+          "term": {
+            "formalName": "Start"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "non-negative-integer",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "end",
+          "formalName": "End",
+          "datatype": "non-negative-integer",
+          "description": "Indicates the ending port number in a port range for a transport layer protocol",
+          "as": "entry",
+          "term": {
+            "formalName": "End"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "non-negative-integer",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "transport",
+          "formalName": "Transport",
+          "datatype": "token",
+          "description": "Indicates the transport type.",
+          "as": "entry",
+          "term": {
+            "formalName": "Transport"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "token",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-implementation-common:assembly:protocol",
+      "name": "protocol",
+      "formalName": "Service Protocol Information",
+      "description": "Information about the protocol used to provide a service.",
+      "treatments": [
+        {
+          "when": "repeated-and-flat",
+          "element": "seglistitem",
+          "rule": "general.flat-records"
+        },
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Service Protocol Information"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "uuid",
+          "formalName": "Service Protocol Information Universally Unique Identifier",
+          "datatype": "uuid",
+          "description": "A machine-oriented, globally unique identifier with cross-instance scope that can be used to reference this service protocol information elsewhere in this or other OSCAL instances. The locally defined UUID of the service protocol can be used to reference the data item locally or globally (e.g., in an imported OSCAL instance). This UUID should be assigned per-subject, which means it should be consistently used to identify the same subject across revisions of the document.",
+          "as": "xml:id",
+          "printed": false,
+          "rule": "general.own-uuid"
+        },
+        {
+          "name": "name",
+          "formalName": "Protocol Name",
+          "datatype": "string",
+          "description": "The common name of the protocol, which should be the appropriate \"service name\" from the IANA Service Name and Transport Protocol Port Number Registry.",
+          "as": "entry",
+          "term": {
+            "formalName": "Protocol Name"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "title",
+          "jsonKey": "title",
+          "kind": "field",
+          "definition": "oscal-implementation-common:assembly:protocol/field:title",
+          "formalName": "Protocol Title",
+          "description": "A human readable name for the protocol (e.g., Transport Layer Security).",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-line",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Protocol Title"
+          },
+          "value": {
+            "element": "phrase",
+            "markup": "inline",
+            "rule": "general.markup-line"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "port-range",
+          "jsonKey": "port-ranges",
+          "kind": "assembly",
+          "definition": "oscal-implementation-common:assembly:port-range",
+          "formalName": "Port Range",
+          "description": "Where applicable this is the transport layer protocol port range an IPv4-based or IPv6-based service uses.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        }
+      ]
+    },
+    {
+      "id": "oscal-implementation-common:assembly:set-parameter",
+      "name": "set-parameter",
+      "formalName": "Set Parameter Value",
+      "description": "Identifies the parameter that will be set by the enclosed value.",
+      "treatments": [
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Set Parameter Value"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "param-id",
+          "formalName": "Parameter ID",
+          "datatype": "token",
+          "description": "A human-oriented reference to a parameter within a control, who's catalog has been imported into the current implementation context.",
+          "as": "entry",
+          "term": {
+            "formalName": "Parameter ID"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "token",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "value",
+          "jsonKey": "values",
+          "kind": "field",
+          "definition": "oscal-implementation-common:assembly:set-parameter/field:value",
+          "formalName": "Parameter Value",
+          "description": "A parameter value or set of values.",
+          "min": 1,
+          "max": "unbounded",
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Parameter Value"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:action",
+      "name": "action",
+      "formalName": "Action",
+      "description": "An action applied by a role within a given party to the content.",
+      "treatments": [
+        {
+          "when": "repeated-and-flat",
+          "element": "seglistitem",
+          "rule": "general.flat-records"
+        },
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Action"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "uuid",
+          "formalName": "Action Universally Unique Identifier",
+          "datatype": "uuid",
+          "description": "A unique identifier that can be used to reference this defined action elsewhere in an OSCAL document. A UUID should be consistently used for a given location across revisions of the document.",
+          "as": "xml:id",
+          "printed": false,
+          "rule": "general.own-uuid"
+        },
+        {
+          "name": "date",
+          "formalName": "Action Occurrence Date",
+          "datatype": "date-time-with-timezone",
+          "description": "The date and time when the action occurred.",
+          "as": "entry",
+          "term": {
+            "formalName": "Action Occurrence Date"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "date-time-with-timezone",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "type",
+          "formalName": "Action Type",
+          "datatype": "token",
+          "description": "The type of action documented by the assembly, such as an approval.",
+          "as": "entry",
+          "term": {
+            "formalName": "Action Type"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "token",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "system",
+          "formalName": "Action Type System",
+          "datatype": "uri",
+          "description": "Specifies the action type system used.",
+          "as": "entry",
+          "term": {
+            "formalName": "Action Type System"
+          },
+          "value": {
+            "element": "link",
+            "attribute": "xlink:href",
+            "rule": "general.uri"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "link",
+          "jsonKey": "links",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:link",
+          "formalName": "Link",
+          "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "responsible-party",
+          "jsonKey": "responsible-parties",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:responsible-party",
+          "formalName": "Responsible Party",
+          "description": "A reference to a set of persons and/or organizations that have responsibility for performing the referenced role in the context of the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:address",
+      "name": "address",
+      "formalName": "Address",
+      "description": "A postal address for the location.",
+      "treatments": [
+        {
+          "when": "repeated-and-flat",
+          "element": "seglistitem",
+          "rule": "general.flat-records"
+        },
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Address"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "type",
+          "formalName": "Address Type",
+          "datatype": "token",
+          "description": "Indicates the type of address.",
+          "as": "entry",
+          "term": {
+            "formalName": "Address Type"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "token",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "addr-line",
+          "jsonKey": "addr-lines",
+          "kind": "field",
+          "definition": "oscal-metadata:field:addr-line",
+          "formalName": "Address line",
+          "description": "A single line of an address.",
+          "min": 0,
+          "max": "unbounded",
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Address line"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "city",
+          "jsonKey": "city",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:address/field:city",
+          "formalName": "City",
+          "description": "City, town or geographical region for the mailing address.",
+          "min": 0,
+          "max": 1,
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "City"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "state",
+          "jsonKey": "state",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:address/field:state",
+          "formalName": "State",
+          "description": "State, province or analogous geographical region for a mailing address.",
+          "min": 0,
+          "max": 1,
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "State"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "postal-code",
+          "jsonKey": "postal-code",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:address/field:postal-code",
+          "formalName": "Postal Code",
+          "description": "Postal or ZIP code for mailing address.",
+          "min": 0,
+          "max": 1,
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Postal Code"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "country",
+          "jsonKey": "country",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:address/field:country",
+          "formalName": "Country Code",
+          "description": "The ISO 3166-1 alpha-2 country code for the mailing address.",
+          "min": 0,
+          "max": 1,
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Country Code"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:back-matter",
+      "name": "back-matter",
+      "formalName": "Back matter",
+      "description": "A collection of resources that may be referenced from within the OSCAL document instance.",
+      "treatments": [
+        {
+          "when": "always",
+          "element": "bibliography",
+          "rule": "match.bibliography"
+        }
+      ],
+      "flags": [],
+      "members": [
+        {
+          "name": "resource",
+          "jsonKey": "resources",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+          "formalName": "Resource",
+          "description": "A resource associated with content in the containing document instance. A resource may be directly included in the document using base64 encoding or may point to one or more equivalent internet resources.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:back-matter/assembly:resource",
+      "name": "resource",
+      "formalName": "Resource",
+      "description": "A resource associated with content in the containing document instance. A resource may be directly included in the document using base64 encoding or may point to one or more equivalent internet resources.",
+      "treatments": [
+        {
+          "when": "always",
+          "element": "biblioentry",
+          "rule": "match.bibliography-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "uuid",
+          "formalName": "Resource Universally Unique Identifier",
+          "datatype": "uuid",
+          "description": "A unique identifier for a resource.",
+          "as": "xml:id",
+          "printed": false,
+          "rule": "general.own-uuid"
+        }
+      ],
+      "members": [
+        {
+          "name": "title",
+          "jsonKey": "title",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:back-matter/assembly:resource/field:title",
+          "formalName": "Resource Title",
+          "description": "An optional name given to the resource, which may be used by a tool for display and navigation.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-line",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Resource Title"
+          },
+          "value": {
+            "element": "phrase",
+            "markup": "inline",
+            "rule": "general.markup-line"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "description",
+          "jsonKey": "description",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:back-matter/assembly:resource/field:description",
+          "formalName": "Resource Description",
+          "description": "An optional short summary of the resource used to indicate the purpose of the resource.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "element",
+          "element": "abstract",
+          "rule": "match.resource-summary",
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          }
+        },
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "document-id",
+          "jsonKey": "document-ids",
+          "kind": "field",
+          "definition": "oscal-metadata:field:document-id",
+          "formalName": "Document Identifier",
+          "description": "A document identifier qualified by an identifier scheme.",
+          "min": 0,
+          "max": "unbounded",
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Document Identifier"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "flags": [
+            {
+              "name": "scheme",
+              "formalName": "Document Identification Scheme",
+              "datatype": "uri",
+              "as": "entry",
+              "term": {
+                "formalName": "Document Identification Scheme"
+              },
+              "value": {
+                "element": "link",
+                "attribute": "xlink:href",
+                "rule": "general.uri"
+              },
+              "rule": "general.scalar-entry"
+            }
+          ],
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "citation",
+          "jsonKey": "citation",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:citation",
+          "formalName": "Citation",
+          "description": "An optional citation consisting of end note text using structured markup.",
+          "min": 0,
+          "max": 1,
+          "as": "assembly"
+        },
+        {
+          "name": "rlink",
+          "jsonKey": "rlinks",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink",
+          "formalName": "Resource link",
+          "description": "A URL-based pointer to an external resource with an optional hash for verification and change detection.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "base64",
+          "jsonKey": "base64",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:back-matter/assembly:resource/field:base64",
+          "formalName": "Base64",
+          "description": "A resource encoded using the Base64 alphabet defined by RFC 2045.",
+          "min": 0,
+          "max": 1,
+          "datatype": "base64",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Base64"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "base64",
+            "rule": "general.scalar"
+          },
+          "flags": [
+            {
+              "name": "filename",
+              "formalName": "File Name",
+              "datatype": "token",
+              "as": "entry",
+              "term": {
+                "formalName": "File Name"
+              },
+              "value": {
+                "element": "phrase",
+                "role": "token",
+                "rule": "general.scalar"
+              },
+              "rule": "general.scalar-entry"
+            },
+            {
+              "name": "media-type",
+              "formalName": "Media Type",
+              "datatype": "string",
+              "as": "entry",
+              "term": {
+                "formalName": "Media Type"
+              },
+              "value": {
+                "element": "phrase",
+                "role": "string",
+                "rule": "general.scalar"
+              },
+              "rule": "general.scalar-entry"
+            }
+          ],
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:citation",
+      "name": "citation",
+      "formalName": "Citation",
+      "description": "An optional citation consisting of end note text using structured markup.",
+      "treatments": [
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Citation"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [],
+      "members": [
+        {
+          "name": "text",
+          "jsonKey": "text",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:citation/field:text",
+          "formalName": "Citation Text",
+          "description": "A line of citation text.",
+          "min": 1,
+          "max": 1,
+          "datatype": "markup-line",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Citation Text"
+          },
+          "value": {
+            "element": "phrase",
+            "markup": "inline",
+            "rule": "general.markup-line"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "link",
+          "jsonKey": "links",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:link",
+          "formalName": "Link",
+          "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink",
+      "name": "rlink",
+      "formalName": "Resource link",
+      "description": "A URL-based pointer to an external resource with an optional hash for verification and change detection.",
+      "treatments": [
+        {
+          "when": "always",
+          "element": null,
+          "carriedBy": "biblioentry",
+          "rule": "match.resource-link"
+        }
+      ],
+      "flags": [
+        {
+          "name": "href",
+          "formalName": "Hypertext Reference",
+          "datatype": "uri-reference",
+          "description": "A resolvable URL pointing to the referenced resource.",
+          "as": "element",
+          "element": "biblioid",
+          "class": "uri",
+          "rule": "match.resource-uri"
+        },
+        {
+          "name": "media-type",
+          "formalName": "Media Type",
+          "datatype": "string",
+          "description": "A label that indicates the nature of a resource, as a data serialization or format.",
+          "as": "entry",
+          "term": {
+            "formalName": "Media Type"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "hash",
+          "jsonKey": "hashes",
+          "kind": "field",
+          "definition": "oscal-metadata:field:hash",
+          "formalName": "Hash",
+          "description": "A representation of a cryptographic digest generated over a resource using a specified hash algorithm.",
+          "min": 0,
+          "max": "unbounded",
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Hash"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "flags": [
+            {
+              "name": "algorithm",
+              "formalName": "Hash algorithm",
+              "datatype": "string",
+              "as": "entry",
+              "term": {
+                "formalName": "Hash algorithm"
+              },
+              "value": {
+                "element": "phrase",
+                "role": "string",
+                "rule": "general.scalar"
+              },
+              "rule": "general.scalar-entry"
+            }
+          ],
+          "rule": "general.scalar-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:link",
+      "name": "link",
+      "formalName": "Link",
+      "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+      "treatments": [
+        {
+          "when": "repeated-and-flat",
+          "element": "seglistitem",
+          "rule": "general.flat-records"
+        },
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Link"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "href",
+          "formalName": "Hypertext Reference",
+          "datatype": "uri-reference",
+          "description": "A resolvable URL reference to a resource.",
+          "as": "entry",
+          "term": {
+            "formalName": "Hypertext Reference"
+          },
+          "value": {
+            "element": "link",
+            "attribute": "xlink:href",
+            "rule": "general.uri"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "rel",
+          "formalName": "Link Relation Type",
+          "datatype": "token",
+          "description": "Describes the type of relationship provided by the link's hypertext reference. This can be an indicator of the link's purpose.",
+          "as": "entry",
+          "term": {
+            "formalName": "Link Relation Type"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "token",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "media-type",
+          "formalName": "Link Media Type",
+          "datatype": "string",
+          "description": "A label that indicates the nature of a resource, as a data serialization or format.",
+          "as": "entry",
+          "term": {
+            "formalName": "Link Media Type"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "resource-fragment",
+          "formalName": "Resource Fragment",
+          "datatype": "string",
+          "description": "In case where the href points to a back-matter/resource, this value will indicate the URI fragment to append to any rlink associated with the resource. This value MUST be URI encoded.",
+          "as": "entry",
+          "term": {
+            "formalName": "Resource Fragment"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "text",
+          "jsonKey": "text",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:link/field:text",
+          "formalName": "Link Text",
+          "description": "A textual label to associate with the link, which may be used for presentation in a tool.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-line",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Link Text"
+          },
+          "value": {
+            "element": "phrase",
+            "markup": "inline",
+            "rule": "general.markup-line"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:metadata",
+      "name": "metadata",
+      "formalName": "Document Metadata",
+      "description": "Provides information about the containing document, and defines concepts that are shared across the document.",
+      "treatments": [
+        {
+          "when": "contains-section",
+          "element": "section",
+          "title": {
+            "formalName": "Document Metadata"
+          },
+          "rule": "general.sectioning-assembly"
+        },
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Document Metadata"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [],
+      "members": [
+        {
+          "name": "title",
+          "jsonKey": "title",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:metadata/field:title",
+          "formalName": "Document Title",
+          "description": "A name given to the document, which may be used by a tool for display and navigation.",
+          "min": 1,
+          "max": 1,
+          "datatype": "markup-line",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Document Title"
+          },
+          "value": {
+            "element": "phrase",
+            "markup": "inline",
+            "rule": "general.markup-line"
+          },
+          "also": {
+            "element": "title",
+            "in": "info",
+            "rule": "match.document-title"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "published",
+          "jsonKey": "published",
+          "kind": "field",
+          "definition": "oscal-metadata:field:published",
+          "formalName": "Publication Timestamp",
+          "description": "The date and time the document was last made available.",
+          "min": 0,
+          "max": 1,
+          "datatype": "date-time-with-timezone",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Publication Timestamp"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "date-time-with-timezone",
+            "rule": "general.scalar"
+          },
+          "also": {
+            "element": "pubdate",
+            "in": "info",
+            "rule": "match.publication-date"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "last-modified",
+          "jsonKey": "last-modified",
+          "kind": "field",
+          "definition": "oscal-metadata:field:last-modified",
+          "formalName": "Last Modified Timestamp",
+          "description": "The date and time the document was last stored for later retrieval.",
+          "min": 1,
+          "max": 1,
+          "datatype": "date-time-with-timezone",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Last Modified Timestamp"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "date-time-with-timezone",
+            "rule": "general.scalar"
+          },
+          "considered": {
+            "closest": "date",
+            "why": "Storing a document is neither publication nor revision."
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "version",
+          "jsonKey": "version",
+          "kind": "field",
+          "definition": "oscal-metadata:field:version",
+          "formalName": "Document Version",
+          "description": "Used to distinguish a specific revision of an OSCAL document from other previous and future versions.",
+          "min": 1,
+          "max": 1,
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Document Version"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "considered": {
+            "closest": "releaseinfo",
+            "why": "A revision is not a release. revnumber matches but is valid only inside revision."
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "oscal-version",
+          "jsonKey": "oscal-version",
+          "kind": "field",
+          "definition": "oscal-metadata:field:oscal-version",
+          "formalName": "OSCAL Version",
+          "description": "The OSCAL model version the document was authored against and will conform to as valid.",
+          "min": 1,
+          "max": 1,
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "OSCAL Version"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "revision",
+          "jsonKey": "revisions",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:metadata/assembly:revision",
+          "formalName": "Revision History Entry",
+          "description": "An entry in a sequential list of revisions to the containing document, expected to be in reverse chronological order (i.e. latest first).",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "document-id",
+          "jsonKey": "document-ids",
+          "kind": "field",
+          "definition": "oscal-metadata:field:document-id",
+          "formalName": "Document Identifier",
+          "description": "A document identifier qualified by an identifier scheme.",
+          "min": 0,
+          "max": "unbounded",
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Document Identifier"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "flags": [
+            {
+              "name": "scheme",
+              "formalName": "Document Identification Scheme",
+              "datatype": "uri",
+              "as": "entry",
+              "term": {
+                "formalName": "Document Identification Scheme"
+              },
+              "value": {
+                "element": "link",
+                "attribute": "xlink:href",
+                "rule": "general.uri"
+              },
+              "rule": "general.scalar-entry"
+            }
+          ],
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "link",
+          "jsonKey": "links",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:link",
+          "formalName": "Link",
+          "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "role",
+          "jsonKey": "roles",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:metadata/assembly:role",
+          "formalName": "Role",
+          "description": "Defines a function, which might be assigned to a party in a specific situation.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "location",
+          "jsonKey": "locations",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:metadata/assembly:location",
+          "formalName": "Location",
+          "description": "A physical point of presence, which may be associated with people, organizations, or other concepts within the current or linked OSCAL document.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "party",
+          "jsonKey": "parties",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:metadata/assembly:party",
+          "formalName": "Party",
+          "description": "An organization or person, which may be associated with roles or other concepts within the current or linked OSCAL document.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "responsible-party",
+          "jsonKey": "responsible-parties",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:responsible-party",
+          "formalName": "Responsible Party",
+          "description": "A reference to a set of persons and/or organizations that have responsibility for performing the referenced role in the context of the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "action",
+          "jsonKey": "actions",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:action",
+          "formalName": "Action",
+          "description": "An action applied by a role within a given party to the content.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:metadata/assembly:location",
+      "name": "location",
+      "formalName": "Location",
+      "description": "A physical point of presence, which may be associated with people, organizations, or other concepts within the current or linked OSCAL document.",
+      "treatments": [
+        {
+          "when": "repeated-and-flat",
+          "element": "seglistitem",
+          "rule": "general.flat-records"
+        },
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Location"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "uuid",
+          "formalName": "Location Universally Unique Identifier",
+          "datatype": "uuid",
+          "description": "A unique ID for the location, for reference.",
+          "as": "xml:id",
+          "printed": false,
+          "rule": "general.own-uuid"
+        }
+      ],
+      "members": [
+        {
+          "name": "title",
+          "jsonKey": "title",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:metadata/assembly:location/field:title",
+          "formalName": "Location Title",
+          "description": "A name given to the location, which may be used by a tool for display and navigation.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-line",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Location Title"
+          },
+          "value": {
+            "element": "phrase",
+            "markup": "inline",
+            "rule": "general.markup-line"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "address",
+          "jsonKey": "address",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:address",
+          "formalName": "Address",
+          "description": "A postal address for the location.",
+          "min": 0,
+          "max": 1,
+          "as": "assembly"
+        },
+        {
+          "name": "email-address",
+          "jsonKey": "email-addresses",
+          "kind": "field",
+          "definition": "oscal-metadata:field:email-address",
+          "formalName": "Email Address",
+          "description": "An email address as defined by RFC 5322 Section 3.4.1.",
+          "min": 0,
+          "max": "unbounded",
+          "datatype": "email-address",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Email Address"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "email-address",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "telephone-number",
+          "jsonKey": "telephone-numbers",
+          "kind": "field",
+          "definition": "oscal-metadata:field:telephone-number",
+          "formalName": "Telephone Number",
+          "description": "A telephone service number as defined by ITU-T E.164.",
+          "min": 0,
+          "max": "unbounded",
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Telephone Number"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "flags": [
+            {
+              "name": "type",
+              "formalName": "type flag",
+              "datatype": "string",
+              "as": "entry",
+              "term": {
+                "formalName": "type flag"
+              },
+              "value": {
+                "element": "phrase",
+                "role": "string",
+                "rule": "general.scalar"
+              },
+              "rule": "general.scalar-entry"
+            }
+          ],
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "url",
+          "jsonKey": "urls",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:metadata/assembly:location/field:url",
+          "formalName": "Location URL",
+          "description": "The uniform resource locator (URL) for a web site or other resource associated with the location.",
+          "min": 0,
+          "max": "unbounded",
+          "datatype": "uri",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Location URL"
+          },
+          "value": {
+            "element": "link",
+            "attribute": "xlink:href",
+            "rule": "general.uri"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "link",
+          "jsonKey": "links",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:link",
+          "formalName": "Link",
+          "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:metadata/assembly:party",
+      "name": "party",
+      "formalName": "Party",
+      "description": "An organization or person, which may be associated with roles or other concepts within the current or linked OSCAL document.",
+      "treatments": [
+        {
+          "when": "name-field-present",
+          "element": "section",
+          "title": {
+            "member": "name"
+          },
+          "rule": "general.named-assembly"
+        },
+        {
+          "when": "repeated-and-flat",
+          "element": "seglistitem",
+          "rule": "general.flat-records"
+        },
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Party"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "uuid",
+          "formalName": "Party Universally Unique Identifier",
+          "datatype": "uuid",
+          "description": "A unique identifier for the party.",
+          "as": "xml:id",
+          "printed": false,
+          "rule": "general.own-uuid"
+        },
+        {
+          "name": "type",
+          "formalName": "Party Type",
+          "datatype": "string",
+          "description": "A category describing the kind of party the object describes.",
+          "as": "entry",
+          "term": {
+            "formalName": "Party Type"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "name",
+          "jsonKey": "name",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:metadata/assembly:party/field:name",
+          "formalName": "Party Name",
+          "description": "The full name of the party. This is typically the legal name associated with the party.",
+          "min": 0,
+          "max": 1,
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Party Name"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "short-name",
+          "jsonKey": "short-name",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:metadata/assembly:party/field:short-name",
+          "formalName": "Party Short Name",
+          "description": "A short common name, abbreviation, or acronym for the party.",
+          "min": 0,
+          "max": 1,
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Party Short Name"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "external-id",
+          "jsonKey": "external-ids",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:metadata/assembly:party/field:external-id",
+          "formalName": "Party External Identifier",
+          "description": "An identifier for a person or organization using a designated scheme. e.g. an Open Researcher and Contributor ID (ORCID).",
+          "min": 0,
+          "max": "unbounded",
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Party External Identifier"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "flags": [
+            {
+              "name": "scheme",
+              "formalName": "External Identifier Schema",
+              "datatype": "uri",
+              "as": "entry",
+              "term": {
+                "formalName": "External Identifier Schema"
+              },
+              "value": {
+                "element": "link",
+                "attribute": "xlink:href",
+                "rule": "general.uri"
+              },
+              "rule": "general.scalar-entry"
+            }
+          ],
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "link",
+          "jsonKey": "links",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:link",
+          "formalName": "Link",
+          "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "email-address",
+          "jsonKey": "email-addresses",
+          "kind": "field",
+          "definition": "oscal-metadata:field:email-address",
+          "formalName": "Email Address",
+          "description": "An email address as defined by RFC 5322 Section 3.4.1.",
+          "min": 0,
+          "max": "unbounded",
+          "datatype": "email-address",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Email Address"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "email-address",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "telephone-number",
+          "jsonKey": "telephone-numbers",
+          "kind": "field",
+          "definition": "oscal-metadata:field:telephone-number",
+          "formalName": "Telephone Number",
+          "description": "A telephone service number as defined by ITU-T E.164.",
+          "min": 0,
+          "max": "unbounded",
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Telephone Number"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "flags": [
+            {
+              "name": "type",
+              "formalName": "type flag",
+              "datatype": "string",
+              "as": "entry",
+              "term": {
+                "formalName": "type flag"
+              },
+              "value": {
+                "element": "phrase",
+                "role": "string",
+                "rule": "general.scalar"
+              },
+              "rule": "general.scalar-entry"
+            }
+          ],
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "address",
+          "jsonKey": "addresses",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:address",
+          "formalName": "Address",
+          "description": "A postal address for the location.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "location-uuid",
+          "jsonKey": "location-uuids",
+          "kind": "field",
+          "definition": "oscal-metadata:field:location-uuid",
+          "formalName": "Location Universally Unique Identifier Reference",
+          "description": "Reference to a location by UUID.",
+          "min": 0,
+          "max": "unbounded",
+          "datatype": "uuid",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Location Universally Unique Identifier Reference"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "uuid",
+            "rule": "general.scalar"
+          },
+          "references": [
+            {
+              "index": "index-metadata-location-uuid",
+              "context": "oscal-metadata:field:location-uuid",
+              "element": "link",
+              "attribute": "linkend",
+              "text": "authored value",
+              "rule": "general.reference"
+            }
+          ],
+          "rule": "general.reference"
+        },
+        {
+          "name": "member-of-organization",
+          "jsonKey": "member-of-organizations",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:metadata/assembly:party/field:member-of-organization",
+          "formalName": "Organizational Affiliation",
+          "description": "A reference to another party by UUID, typically an organization, that this subject is associated with.",
+          "min": 0,
+          "max": "unbounded",
+          "datatype": "uuid",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Organizational Affiliation"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "uuid",
+            "rule": "general.scalar"
+          },
+          "references": [
+            {
+              "index": "index-metadata-party-organizations-uuid",
+              "context": "oscal-metadata:assembly:metadata/assembly:party/field:member-of-organization",
+              "element": "link",
+              "text": "authored value",
+              "rule": "general.reference",
+              "note": "NIST declares no unconditional index for this key, so no target is known."
+            }
+          ],
+          "rule": "general.reference"
+        },
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:metadata/assembly:revision",
+      "name": "revision",
+      "formalName": "Revision History Entry",
+      "description": "An entry in a sequential list of revisions to the containing document, expected to be in reverse chronological order (i.e. latest first).",
+      "treatments": [
+        {
+          "when": "repeated-and-flat",
+          "element": "seglistitem",
+          "rule": "general.flat-records"
+        },
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Revision History Entry"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "considered": {
+        "closest": "revision",
+        "why": "DocBook's revision requires a date; both OSCAL revision dates are optional."
+      },
+      "flags": [],
+      "members": [
+        {
+          "name": "title",
+          "jsonKey": "title",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:metadata/assembly:revision/field:title",
+          "formalName": "Document Title",
+          "description": "A name given to the document revision, which may be used by a tool for display and navigation.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-line",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Document Title"
+          },
+          "value": {
+            "element": "phrase",
+            "markup": "inline",
+            "rule": "general.markup-line"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "published",
+          "jsonKey": "published",
+          "kind": "field",
+          "definition": "oscal-metadata:field:published",
+          "formalName": "Publication Timestamp",
+          "description": "The date and time the document was last made available.",
+          "min": 0,
+          "max": 1,
+          "datatype": "date-time-with-timezone",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Publication Timestamp"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "date-time-with-timezone",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "last-modified",
+          "jsonKey": "last-modified",
+          "kind": "field",
+          "definition": "oscal-metadata:field:last-modified",
+          "formalName": "Last Modified Timestamp",
+          "description": "The date and time the document was last stored for later retrieval.",
+          "min": 0,
+          "max": 1,
+          "datatype": "date-time-with-timezone",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Last Modified Timestamp"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "date-time-with-timezone",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "version",
+          "jsonKey": "version",
+          "kind": "field",
+          "definition": "oscal-metadata:field:version",
+          "formalName": "Document Version",
+          "description": "Used to distinguish a specific revision of an OSCAL document from other previous and future versions.",
+          "min": 1,
+          "max": 1,
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Document Version"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "oscal-version",
+          "jsonKey": "oscal-version",
+          "kind": "field",
+          "definition": "oscal-metadata:field:oscal-version",
+          "formalName": "OSCAL Version",
+          "description": "The OSCAL model version the document was authored against and will conform to as valid.",
+          "min": 0,
+          "max": 1,
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "OSCAL Version"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "link",
+          "jsonKey": "links",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:link",
+          "formalName": "Link",
+          "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:metadata/assembly:role",
+      "name": "role",
+      "formalName": "Role",
+      "description": "Defines a function, which might be assigned to a party in a specific situation.",
+      "treatments": [
+        {
+          "when": "always",
+          "element": "section",
+          "title": {
+            "member": "title"
+          },
+          "rule": "general.named-assembly"
+        }
+      ],
+      "flags": [
+        {
+          "name": "id",
+          "formalName": "Role Identifier",
+          "datatype": "token",
+          "description": "A unique identifier for the role.",
+          "as": "xml:id",
+          "printed": false,
+          "rule": "general.indexed-token"
+        }
+      ],
+      "members": [
+        {
+          "name": "title",
+          "jsonKey": "title",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:metadata/assembly:role/field:title",
+          "formalName": "Role Title",
+          "description": "A name given to the role, which may be used by a tool for display and navigation.",
+          "min": 1,
+          "max": 1,
+          "datatype": "markup-line",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Role Title"
+          },
+          "value": {
+            "element": "phrase",
+            "markup": "inline",
+            "rule": "general.markup-line"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "short-name",
+          "jsonKey": "short-name",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:metadata/assembly:role/field:short-name",
+          "formalName": "Role Short Name",
+          "description": "A short common name, abbreviation, or acronym for the role.",
+          "min": 0,
+          "max": 1,
+          "datatype": "string",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Role Short Name"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "description",
+          "jsonKey": "description",
+          "kind": "field",
+          "definition": "oscal-metadata:assembly:metadata/assembly:role/field:description",
+          "formalName": "Role Description",
+          "description": "A summary of the role's purpose and associated responsibilities.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Role Description"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "rule": "general.multiline-entry"
+        },
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "link",
+          "jsonKey": "links",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:link",
+          "formalName": "Link",
+          "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:property",
+      "name": "property",
+      "formalName": "Property",
+      "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+      "treatments": [
+        {
+          "when": "repeated-and-flat",
+          "element": "seglistitem",
+          "rule": "general.flat-records"
+        },
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Property"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "name",
+          "formalName": "Property Name",
+          "datatype": "token",
+          "description": "A textual label, within a namespace, that identifies a specific attribute, characteristic, or quality of the property's containing object.",
+          "as": "entry",
+          "term": {
+            "formalName": "Property Name"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "token",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "uuid",
+          "formalName": "Property Universally Unique Identifier",
+          "datatype": "uuid",
+          "description": "A unique identifier for a property.",
+          "as": "xml:id",
+          "printed": false,
+          "rule": "general.own-uuid"
+        },
+        {
+          "name": "ns",
+          "formalName": "Property Namespace",
+          "datatype": "uri",
+          "description": "A namespace qualifying the property's name. This allows different organizations to associate distinct semantics with the same name.",
+          "as": "entry",
+          "term": {
+            "formalName": "Property Namespace"
+          },
+          "value": {
+            "element": "link",
+            "attribute": "xlink:href",
+            "rule": "general.uri"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "value",
+          "formalName": "Property Value",
+          "datatype": "string",
+          "description": "Indicates the value of the attribute, characteristic, or quality.",
+          "as": "entry",
+          "term": {
+            "formalName": "Property Value"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "string",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "class",
+          "formalName": "Property Class",
+          "datatype": "token",
+          "description": "A textual label that provides a sub-type or characterization of the property's name.",
+          "as": "entry",
+          "term": {
+            "formalName": "Property Class"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "token",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        },
+        {
+          "name": "group",
+          "formalName": "Property Group",
+          "datatype": "token",
+          "description": "An identifier for relating distinct sets of properties.",
+          "as": "entry",
+          "term": {
+            "formalName": "Property Group"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "token",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:responsible-party",
+      "name": "responsible-party",
+      "formalName": "Responsible Party",
+      "description": "A reference to a set of persons and/or organizations that have responsibility for performing the referenced role in the context of the containing object.",
+      "treatments": [
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Responsible Party"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "role-id",
+          "formalName": "Responsible Role",
+          "datatype": "token",
+          "description": "A reference to a role performed by a party.",
+          "as": "entry",
+          "term": {
+            "formalName": "Responsible Role"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "token",
+            "rule": "general.scalar"
+          },
+          "references": [
+            {
+              "index": "index-metadata-role-id",
+              "context": "oscal-metadata:assembly:responsible-party",
+              "element": "xref",
+              "text": "generated",
+              "rule": "general.reference"
+            }
+          ],
+          "rule": "general.reference"
+        }
+      ],
+      "members": [
+        {
+          "name": "party-uuid",
+          "jsonKey": "party-uuids",
+          "kind": "field",
+          "definition": "oscal-metadata:field:party-uuid",
+          "formalName": "Party Universally Unique Identifier Reference",
+          "description": "Reference to a party by UUID.",
+          "min": 1,
+          "max": "unbounded",
+          "datatype": "uuid",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Party Universally Unique Identifier Reference"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "uuid",
+            "rule": "general.scalar"
+          },
+          "references": [
+            {
+              "index": "index-metadata-party-uuid",
+              "context": "oscal-metadata:field:party-uuid",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "rule": "general.reference"
+            },
+            {
+              "index": "index-metadata-party-uuid",
+              "context": "oscal-metadata:assembly:action",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "rule": "general.reference"
+            }
+          ],
+          "rule": "general.reference"
+        },
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "link",
+          "jsonKey": "links",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:link",
+          "formalName": "Link",
+          "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    },
+    {
+      "id": "oscal-metadata:assembly:responsible-role",
+      "name": "responsible-role",
+      "formalName": "Responsible Role",
+      "description": "A reference to a role with responsibility for performing a function relative to the containing object, optionally associated with a set of persons and/or organizations that perform that role.",
+      "treatments": [
+        {
+          "when": "repeated-and-flat",
+          "element": "seglistitem",
+          "rule": "general.flat-records"
+        },
+        {
+          "when": "otherwise",
+          "element": "varlistentry",
+          "term": {
+            "formalName": "Responsible Role"
+          },
+          "rule": "general.assembly-entry"
+        }
+      ],
+      "flags": [
+        {
+          "name": "role-id",
+          "formalName": "Responsible Role ID",
+          "datatype": "token",
+          "description": "A human-oriented identifier reference to a role performed.",
+          "as": "entry",
+          "term": {
+            "formalName": "Responsible Role ID"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "token",
+            "rule": "general.scalar"
+          },
+          "rule": "general.scalar-entry"
+        }
+      ],
+      "members": [
+        {
+          "name": "prop",
+          "jsonKey": "props",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:property",
+          "formalName": "Property",
+          "description": "An attribute, characteristic, or quality of the containing object expressed as a namespace qualified name/value pair.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "link",
+          "jsonKey": "links",
+          "kind": "assembly",
+          "definition": "oscal-metadata:assembly:link",
+          "formalName": "Link",
+          "description": "A reference to a local or remote resource, that has a specific relation to the containing object.",
+          "min": 0,
+          "max": "unbounded",
+          "as": "assembly"
+        },
+        {
+          "name": "party-uuid",
+          "jsonKey": "party-uuids",
+          "kind": "field",
+          "definition": "oscal-metadata:field:party-uuid",
+          "formalName": "Party Universally Unique Identifier Reference",
+          "description": "Reference to a party by UUID.",
+          "min": 0,
+          "max": "unbounded",
+          "datatype": "uuid",
+          "inXml": "WRAPPED",
+          "as": "entry",
+          "term": {
+            "formalName": "Party Universally Unique Identifier Reference"
+          },
+          "value": {
+            "element": "phrase",
+            "role": "uuid",
+            "rule": "general.scalar"
+          },
+          "references": [
+            {
+              "index": "index-metadata-party-uuid",
+              "context": "oscal-metadata:field:party-uuid",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "rule": "general.reference"
+            }
+          ],
+          "rule": "general.reference"
+        },
+        {
+          "name": "remarks",
+          "jsonKey": "remarks",
+          "kind": "field",
+          "definition": "oscal-metadata:field:remarks",
+          "formalName": "Remarks",
+          "description": "Additional commentary about the containing object.",
+          "min": 0,
+          "max": 1,
+          "datatype": "markup-multiline",
+          "inXml": "WITH_WRAPPER",
+          "as": "entry",
+          "term": {
+            "formalName": "Remarks"
+          },
+          "value": {
+            "element": "para",
+            "markup": "blocks",
+            "rule": "general.multiline-entry"
+          },
+          "considered": {
+            "closest": "note, remark",
+            "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary."
+          },
+          "rule": "general.multiline-entry"
+        }
+      ]
+    }
+  ],
+  "anchors": [
+    {
+      "definition": "oscal-component-definition:assembly:defined-component",
+      "flag": "uuid",
+      "indexes": [
+        "index-system-component-uuid"
+      ]
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata/assembly:role",
+      "flag": "id",
+      "indexes": [
+        "index-metadata-role-ids",
+        "index-metadata-role-id"
+      ]
+    },
+    {
+      "definition": "oscal-metadata:assembly:property",
+      "flag": "uuid",
+      "indexes": [
+        "index-metadata-property-uuid"
+      ]
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata/assembly:location",
+      "flag": "uuid",
+      "indexes": [
+        "index-metadata-location-uuid"
+      ]
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata/assembly:party",
+      "flag": "uuid",
+      "indexes": [
+        "index-metadata-party-uuid"
+      ]
+    },
+    {
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+      "flag": "uuid",
+      "indexes": [
+        "index-back-matter-resource"
+      ]
+    }
+  ],
+  "declinedConstraints": [
+    {
+      "kind": "index",
+      "index": "index-metadata-party-organizations-uuid",
+      "context": "oscal-metadata:assembly:metadata",
+      "target": "party[@type='organization']",
+      "key": "@uuid",
+      "reason": "conditional target"
+    },
+    {
+      "kind": "index-has-key",
+      "index": "index-back-matter-resource",
+      "context": "oscal-metadata:assembly:link",
+      "target": ".[@rel=('reference') and starts-with(@href,'#')]",
+      "key": "@href",
+      "reason": "conditional target"
+    },
+    {
+      "kind": "index-has-key",
+      "index": "index-metadata-location-uuid",
+      "context": "oscal-component-definition:assembly:defined-component",
+      "target": "prop[@name='physical-location']",
+      "key": "@value",
+      "reason": "conditional target"
+    }
+  ],
+  "clashes": [
+    {
+      "id": "content:oscal-metadata:assembly:back-matter/assembly:resource#description",
+      "kind": "content",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+      "part": "description",
+      "detail": "abstract cannot contain bridgehead, itemizedlist, orderedlist, blockquote, programlisting, informaltable, which markup-multiline can render"
+    },
+    {
+      "id": "name-field:oscal-component-definition:assembly:defined-component#title",
+      "kind": "name-field",
+      "definition": "oscal-component-definition:assembly:defined-component",
+      "part": "title",
+      "detail": "Has a title field, not yet decided as a name field: NIST describes it as \"A human readable name for the component.\""
+    },
+    {
+      "id": "name-field:oscal-implementation-common:assembly:protocol#title",
+      "kind": "name-field",
+      "definition": "oscal-implementation-common:assembly:protocol",
+      "part": "title",
+      "detail": "Has a title field, not yet decided as a name field: NIST describes it as \"A human readable name for the protocol (e.g., Transport Layer Security).\""
+    },
+    {
+      "id": "name-field:oscal-metadata:assembly:metadata/assembly:location#title",
+      "kind": "name-field",
+      "definition": "oscal-metadata:assembly:metadata/assembly:location",
+      "part": "title",
+      "detail": "Has a title field, not yet decided as a name field: NIST describes it as \"A name given to the location, which may be used by a tool for display and navigation.\""
+    },
+    {
+      "id": "name-field:oscal-metadata:assembly:metadata/assembly:revision#title",
+      "kind": "name-field",
+      "definition": "oscal-metadata:assembly:metadata/assembly:revision",
+      "part": "title",
+      "detail": "Has a title field, not yet decided as a name field: NIST describes it as \"A name given to the document revision, which may be used by a tool for display and navigation.\""
+    },
+    {
+      "id": "order:oscal-component-definition:assembly:capability",
+      "kind": "order",
+      "definition": "oscal-component-definition:assembly:capability",
+      "detail": "NIST's model order puts remarks after control-implementations, which can print as a section; DocBook places a section's blocks before its subsections"
+    },
+    {
+      "id": "order:oscal-component-definition:assembly:component-definition",
+      "kind": "order",
+      "definition": "oscal-component-definition:assembly:component-definition",
+      "detail": "NIST's model order puts import-component-definitions, components, capabilities after metadata, which can print as a section; DocBook places a section's blocks before its subsections"
+    },
+    {
+      "id": "order:oscal-component-definition:assembly:defined-component",
+      "kind": "order",
+      "definition": "oscal-component-definition:assembly:defined-component",
+      "detail": "NIST's model order puts remarks after control-implementations, which can print as a section; DocBook places a section's blocks before its subsections"
+    },
+    {
+      "id": "order:oscal-metadata:assembly:metadata",
+      "kind": "order",
+      "definition": "oscal-metadata:assembly:metadata",
+      "detail": "NIST's model order puts locations, parties, responsible-parties, actions, remarks after roles, which can print as a section; DocBook places a section's blocks before its subsections"
+    },
+    {
+      "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#base64",
+      "kind": "placement",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+      "part": "base64",
+      "detail": "biblioentry cannot contain variablelist"
+    },
+    {
+      "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#citation",
+      "kind": "placement",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+      "part": "citation",
+      "detail": "biblioentry cannot contain variablelist"
+    },
+    {
+      "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#document-ids",
+      "kind": "placement",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+      "part": "document-ids",
+      "detail": "biblioentry cannot contain variablelist"
+    },
+    {
+      "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#props",
+      "kind": "placement",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+      "part": "props",
+      "detail": "biblioentry cannot contain segmentedlist"
+    },
+    {
+      "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#remarks",
+      "kind": "placement",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+      "part": "remarks",
+      "detail": "biblioentry cannot contain variablelist"
+    },
+    {
+      "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#title",
+      "kind": "placement",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+      "part": "title",
+      "detail": "biblioentry cannot contain variablelist"
+    },
+    {
+      "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#@media-type",
+      "kind": "placement",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink",
+      "part": "@media-type",
+      "detail": "biblioentry cannot contain variablelist"
+    },
+    {
+      "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#hashes",
+      "kind": "placement",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink",
+      "part": "hashes",
+      "detail": "biblioentry cannot contain variablelist"
+    }
+  ],
+  "docbook": [
+    {
+      "element": "abstract",
+      "documentation": "A summary"
+    },
+    {
+      "element": "article",
+      "documentation": "An article"
+    },
+    {
+      "element": "biblioentry",
+      "documentation": "An entry in a Bibliography"
+    },
+    {
+      "element": "bibliography",
+      "documentation": "A bibliography"
+    },
+    {
+      "element": "biblioid",
+      "documentation": "An identifier for a document"
+    },
+    {
+      "element": "info",
+      "documentation": "A wrapper for information about a component or other block"
+    },
+    {
+      "element": "link",
+      "documentation": "A hypertext link"
+    },
+    {
+      "element": "listitem",
+      "documentation": "A wrapper for the elements of a list item"
+    },
+    {
+      "element": "para",
+      "documentation": "A paragraph"
+    },
+    {
+      "element": "phrase",
+      "documentation": "A span of text"
+    },
+    {
+      "element": "pubdate",
+      "documentation": "The date of publication of a document"
+    },
+    {
+      "element": "section",
+      "documentation": "A recursive section"
+    },
+    {
+      "element": "seg",
+      "documentation": "An element of a list item in a segmented list"
+    },
+    {
+      "element": "seglistitem",
+      "documentation": "A list item in a segmented list"
+    },
+    {
+      "element": "segmentedlist",
+      "documentation": "A segmented list, a list of sets of elements"
+    },
+    {
+      "element": "segtitle",
+      "documentation": "The title of an element of a list item in a segmented list"
+    },
+    {
+      "element": "systemitem",
+      "documentation": "A system-related item or term"
+    },
+    {
+      "element": "term",
+      "documentation": "The word or phrase being defined or described in a variable list"
+    },
+    {
+      "element": "title",
+      "documentation": "The text of the title of a section of a document or of a formal block-level element"
+    },
+    {
+      "element": "variablelist",
+      "documentation": "A list in which each entry is composed of a set of one or more terms and an associated description"
+    },
+    {
+      "element": "varlistentry",
+      "documentation": "A wrapper for a set of terms and the associated description in a variable list"
+    },
+    {
+      "element": "xref",
+      "documentation": "A cross reference to another part of the document"
+    }
+  ],
+  "instanceRules": [
+    {
+      "id": "instance.name-field-present",
+      "rule": "An assembly prints as a section titled by its name field only when the instance has that field."
+    },
+    {
+      "id": "instance.contains-section",
+      "rule": "An assembly without a name field prints as a section when one of its populated members prints as a section."
+    },
+    {
+      "id": "instance.flat",
+      "rule": "A repeated assembly prints as segmented-list rows when every instance of the run has only flags and single inline fields populated. Consecutive records are split by the columns they print."
+    },
+    {
+      "id": "instance.reference-context",
+      "rule": "A reference applies only to values inside the context definition where NIST declares the constraint. Elsewhere the value prints as a value."
+    },
+    {
+      "id": "instance.empty-section",
+      "rule": "A section must have content after its title. When an object's only values are its title and its identifier, the identifier prints as an entry."
+    }
+  ],
+  "deferred": [
+    {
+      "topic": "Links between publications",
+      "why": "References into another document (a leveraged plan's components and provided implementations, a component-definition cited from back matter) map to olink in oscal-docbook's mapping.md. Not a priority (28 December 2026). Until then, converted alone, such a reference prints its authored value."
+    }
+  ]
+}

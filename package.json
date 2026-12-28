@@ -1,0 +1,24 @@
+{
+  "name": "oscal-metaschema-docbook",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Generated OSCAL-to-DocBook 5.0 mapping files, one set per OSCAL release, that oscal-docbook uses to transpile OSCAL content to DocBook.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dmblack/oscal-metaschema-docbook.git"
+  },
+  "engines": {
+    "node": ">=22.19"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "check": "node scripts/generate.mjs --check",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "fast-xml-parser": "5.12.1",
+    "oscal-metaschema-typescript-v1.2.3": "https://github.com/dmblack/oscal-metaschema-typescript/releases/download/oscal/v1.2.3/2026.12.9-rc.1/oscal-metaschema-typescript-v1.2.3-2026.12.9-rc.1.tgz"
+  }
+}
