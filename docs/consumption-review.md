@@ -120,6 +120,19 @@ page edge. The finding is that **raw identifiers block tabular layout**. The
 identifier item (4 above) therefore comes before any table, rather than being
 a cosmetic fix.
 
+Two follow-up renders, with tables on, showed that the printed text is the
+problem, not the link:
+
+| Variant | Result |
+|---|---|
+| Links removed; the uuid printed as plain text | **Refused**: the same 3 overflows |
+| Each reference labelled as proposed under [References](#references-label-from-the-context-then-a-cross-reference) | **Published**: 14 pages, no overflows |
+
+DocBook XSL can break the displayed text of an external link (`ulink.hyphenate`),
+but it has nothing for internal links or plain identifiers. Breaking a uuid for
+display only would need custom XSL, which Sheetfed job styles refuse (Sheetfed
+decisions 0028 and 0033).
+
 ## Structure comparison
 
 The table below lines up each SP 800-18r2 Table 1 element (21 elements, in
@@ -192,9 +205,8 @@ identifiers print as text that can break.
 
 **Mapping data from the pinned schemas (layer 1 or the fallback).**
 
-- Print the target's title in place of a uuid where the reference's target
-  exists in the document (backlog items 2 and 3). The target is a fact of the
-  document, and the title comes from the mapping's name fields.
+- Label each reference from its context, then by cross-reference (backlog
+  items 2 and 3). See [References](#references-label-from-the-context-then-a-cross-reference).
 - An assembly that holds exactly one value in the document (for example
   `status` with only `@state`) could print as one entry. This changes a generic
   fallback convention, so it needs a rule that is written out and then tested
@@ -235,9 +247,60 @@ Where such an arrangement would live, if it is wanted:
 plan approval, the identity statement and review records. NIST's example also
 leaves out implementation status and interconnections.
 
+## References: label from the context, then a cross-reference
+
+Proposed 2026-12-28. Each reference with the `uuid` datatype, or an `href`
+that starts with `#`, other than an object's own `uuid`, prints by the first of
+these that applies:
+
+1. **The immediate context, when it has text.** This is a link's own `text`,
+   which NIST defines as "A textual label to associate with the link, which may
+   be used for presentation in a tool."
+2. **Otherwise, a DocBook `xref`, when the target is in the document.** The
+   mapping states only that the value is a cross reference, which the datatype
+   gives. DocBook XSL writes the wording from the target, as it already does
+   for parties ("Section 1.9, “Legal Department”"). Neither tool adds wording
+   of its own.
+3. **Otherwise, the authored value, unlinked, listed in the conversion
+   report.**
+
+What it gives in NIST's `ssp-example`, tested as a render:
+
+| Reference | Before | After |
+|---|---|---|
+| Component links with text (3) | `#795533ab-…` | the link's text, "Ensures logs from components…" |
+| `import-profile/@href` | `#b78aa3ec-…` | `[1]`, the bibliography entry's number |
+| Component references in the control section (14) | `795533ab-9427-4abe-820f-0b571bacfe6d` | Section 4.8, “Enterprise Logging, Monitoring, and Alerting Policy” |
+
+A parent's context was considered for references without text of their own,
+and set aside. The parent is often not the target: `import-profile` would take
+the plan's own title, though its target is the profile resource, and a
+component reference in the control section would take the control identifier,
+`au-1`.
+
+Why step 3 is needed: in NIST's `oscal_leveraging-example_ssp`, three
+references (`inherited/@provided-uuid` and two `satisfied/@responsibility-uuid`)
+name objects that exist only in `oscal_leveraged-example_ssp`. Refusing missing
+targets would refuse NIST's own example of an SSP that leverages another. The
+one standard alternative is DocBook `olink`, which links between documents
+through a target database built from both of them. That needs both documents
+and a cross-document resolution step, which was set aside on 2026-12-28.
+
+Limits:
+
+- Step 3 revises oscal-docbook's rule `links.resolve-or-fail`, which refuses
+  missing targets (decided 2026-12-09).
+- In steps 1 and 2 the authored uuid is no longer printed; it remains in the
+  source map. This is a decision against printing the original value.
+- The profile's `[1]` points to an untitled bibliography entry: the resource
+  has no title in NIST's example (backlog item 7, and a report to NIST).
+- Where a link has text, a table also prints the same text in its Link Text
+  column.
+
 ## Order of work for the MVP
 
-1. Identifiers to names where the target exists, so tables become possible.
+1. References labelled from the context, then by cross-reference, so tables
+   become possible.
 2. Tables for segmented lists, as a Sheetfed job setting, then checked
    against the overflow refusals.
 3. A decision on reading order and headings: OSCAL order, or SP 800-18r2 as
@@ -251,8 +314,8 @@ leaves out implementation status and interconnections.
 | # | Item | Status |
 |---|---|---|
 | 1 | Use-site formal names for impact levels ("Confidentiality Impact Level" in place of "Impact Level") | agreed, provided there is no inference or override |
-| 2 | Component uuids (`by-component/@component-uuid`, `implemented-component/@component-uuid`) link to the component when it exists. NIST 1.2.3 declares no index-has-key for them. | agreed in principle; now step 1 |
-| 3 | `#uuid` link text: print the target's title in place of the authored text | agreed in principle; now step 1. A dangling `linkend` is invalid DocBook (an IDREF), and oscal-docbook's `links.resolve-or-fail` refuses missing targets; printing the authored value unlinked, and reporting it, would revise that rule. |
+| 2 | Component uuids (`by-component/@component-uuid`, `implemented-component/@component-uuid`) print as a cross-reference when the component is in the document. NIST 1.2.3 declares no index-has-key for them. | proposed under References; now step 1 |
+| 3 | `#uuid` link text: the link's own text, else a cross-reference, else the authored value unlinked | proposed under References; now step 1. A dangling `linkend` is invalid DocBook (an IDREF), so a missing target prints unlinked and is reported, which revises `links.resolve-or-fail`. |
 | 4 | The `placement:…resource#remarks` clash refuses 4 of 5 NIST SSP examples | open |
 | 5 | Resolved catalog or profile as a second input | needed for the control text |
 | 6 | `segmentedlist.as.table` and nesting | now steps 2 and 5 |
