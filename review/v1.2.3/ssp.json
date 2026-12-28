@@ -16,10 +16,41 @@
       "sha256": "88a2b63e7daa410191ed61c42989adbe4a9392c66a750aefe1d6ee7706e36af1"
     },
     "decisions": {
-      "sha256": "d27c3b5e85f024f1c1eb0a7f79436a67f84ea2ed6c094bcb9b47bbf4665e90ac"
+      "register": {
+        "path": "decisions/decisions.json",
+        "sha256": "1df768cb4594b246016baba4ec1066fc6a911ffd68206c016b4b5de7fc609113"
+      },
+      "fallback": {
+        "path": "decisions/fallback.json",
+        "sha256": "5707e8a1e5b725783469eae7096195c0c7dc7533086f62bbf2433ad1dc5fee03"
+      },
+      "layers": [
+        {
+          "layer": 1,
+          "name": "computed",
+          "path": "decisions/layer-1-computed.json",
+          "sha256": "50dd8f8f3ce8c749734c02f24502f2aab3bf5d8be88ba1b85ea0f910edb4f981"
+        },
+        {
+          "layer": 2,
+          "name": "standards",
+          "path": "decisions/layer-2-standards.json",
+          "sha256": "008e8d8e1efe751f57ed2d9e5388ffbee6785d946d90c997f3f729b82f80915c"
+        },
+        {
+          "layer": 3,
+          "name": "human",
+          "path": "decisions/layer-3-human.json",
+          "sha256": "b6528215b7c4ce9ecb87351bd712c5930084930bbba5323d5c371a1443694ec0"
+        }
+      ],
+      "open": {
+        "path": "decisions/open.json",
+        "sha256": "1477a39a1cc6c57091b86e5f57438a147a98c2347274a9ee32ea5a493c48fca8"
+      }
     },
     "review": {
-      "sha256": "0989068ca210dd902b8708754b7edfb827dd83406a9fdf7b896070c03629367e"
+      "sha256": "96bb7bb34e04a5076c7d997775db74789498365cdc1df151fd6ef2bc042c0c2c"
     },
     "mapping": {
       "path": "mappings/v1.2.3/ssp.json"
@@ -35,15 +66,19 @@
       },
       {
         "path": "src/mapping.mjs",
-        "sha256": "e225a26dc4a3f767fc71b3d4744a072a4dfad9da7878d79ae271f44fa065c3d7"
+        "sha256": "57e46164027f194c2b98de05e54c5080ccca709a973536e59e67ec0890068a0f"
+      },
+      {
+        "path": "src/layers.mjs",
+        "sha256": "f25d88a84e96daf56f4aad9f49a14e3f61bb7f7030ea322f280a146701030086"
       },
       {
         "path": "src/render.mjs",
-        "sha256": "9ddfb5f449d5199547d23e223f1ceb08296e324b5bc71d396ae05f5dda366d66"
+        "sha256": "f89bc75e337b289276245f10d3764e895d236990e03453fb6b463f53f1419dd5"
       },
       {
         "path": "scripts/generate.mjs",
-        "sha256": "be8c6d6c0ac98bc57220c078e8a485723d0107872783a8e99d0c99ec2c2038d5"
+        "sha256": "6edafa5224b18fae875682f0c86f351faf5d3bf6e0089f793d437cb973b85759"
       },
       {
         "path": "src/docbook-xsl.mjs",

@@ -8,11 +8,16 @@ import { readDocBookSchema } from '../src/docbook-schema.mjs'
 import { readTitlePages } from '../src/docbook-xsl.mjs'
 import { buildMapping, checkDecisions } from '../src/mapping.mjs'
 import { buildReview, lexicalCandidates } from '../src/review.mjs'
+import { checkEntries, checkLayers, derivePredicate, mergeDecisions, readJustifications, slots } from '../src/layers.mjs'
 
 const ROOT = new URL('../', import.meta.url)
 const lock = JSON.parse(await readFile(new URL('sources.lock.json', ROOT), 'utf8'))
 const schema = readDocBookSchema(await readFile(new URL(lock.docbook.path, ROOT), 'utf8'))
-const decisions = JSON.parse(await readFile(new URL('decisions/decisions.json', ROOT), 'utf8'))
+const readJson = async (path) => JSON.parse(await readFile(new URL(path, ROOT), 'utf8'))
+const register = await readJson('decisions/decisions.json')
+const sources = { register, fallback: await readJson(register.fallback.file), layers: await Promise.all(register.layers.map((layer) => readJson(layer.file))) }
+const decisions = mergeDecisions(sources)
+const justifications = readJustifications(await readFile(new URL(lock.sssom.path, ROOT), 'utf8'))
 const review = JSON.parse(await readFile(new URL('decisions/review.json', ROOT), 'utf8'))
 const titlePages = readTitlePages(await readFile(new URL(lock.docbookXsl.path, ROOT), 'utf8'))
 const [release] = lock.oscal
@@ -51,6 +56,8 @@ test('a decision that places an element where DocBook forbids it is reported as 
   const link = changed.matches.find((match) => match.id === 'match.resource-link')
   delete link.carriedBy
   link.docbook = 'link'
+  // Its clash treatment places a value in a biblioentry, which this change removes.
+  changed.clashTreatments = changed.clashTreatments.filter((t) => !t.clash.includes('assembly:rlink#'))
   const { mapping } = buildMapping({ facts: await load('component'), schema, decisions: changed, release: release.release, model: 'component' })
   assert.ok(mapping.clashes.some((clash) => clash.kind === 'placement' && clash.detail.includes('link')), JSON.stringify(mapping.clashes.map((c) => c.id)))
 })
@@ -59,10 +66,63 @@ test('the committed mappings are current', async () => {
   await promisify(execFile)(process.execPath, ['scripts/generate.mjs', '--check'], { cwd: ROOT })
 })
 
-test('a provisional treatment DocBook does not allow is rejected', async () => {
-  const id = 'placement:oscal-metadata:assembly:back-matter/assembly:resource#props'
-  const open = new Map([[id, { id, provisional: { element: 'variablelist', why: 'test' } }]])
-  await assert.rejects(async () => buildMapping({ facts: await load('component'), schema, decisions, open, release: release.release, model: 'component' }), /biblioentry cannot contain variablelist/u)
+test('a clash treatment DocBook does not allow is rejected', async () => {
+  const changed = structuredClone(decisions)
+  changed.clashTreatments.find((t) => t.clash === 'placement:oscal-metadata:assembly:back-matter/assembly:resource#props').treatment = { element: 'variablelist' }
+  await assert.rejects(async () => buildMapping({ facts: await load('component'), schema, decisions: changed, release: release.release, model: 'component' }), /biblioentry cannot contain variablelist/u)
+})
+
+test('layers: without layer 3, its items take the fallback', async () => {
+  const facts = await load('ssp')
+  const { mapping } = buildMapping({ facts, schema, decisions: mergeDecisions(sources, 1), release: release.release, model: 'ssp' })
+  const protocol = mapping.definitions.find((d) => d.id === 'oscal-implementation-common:assembly:protocol')
+  assert.equal(protocol.flags.find((f) => f.name === 'name').value.rule, 'general.scalar')
+  assert.ok(protocol.clashes.some((c) => c.kind === 'name-field'))
+  const link = mapping.definitions.find((d) => d.id === 'oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink')
+  assert.equal(link.flags.find((f) => f.name === 'href').value.rule, 'general.scalar')
+  // The order rule is the fallback's, so it applies at every layer.
+  assert.ok(mapping.clashes.filter((c) => c.kind === 'order').every((c) => c.provisional?.layer === 'fallback'))
+})
+
+test('layers: a later layer may not decide what an earlier layer decided', async () => {
+  const facts = await load('ssp')
+  const changed = structuredClone(sources)
+  // A layer 3 match for the resource, which layer 1 already maps to biblioentry.
+  changed.layers[2].matches.push({ id: 'match.test-resource', kind: 'semantic', definition: 'oscal-metadata:assembly:back-matter/assembly:resource', docbook: 'section', why: 'test',
+    sssom: { predicate_id: 'skos:mappingRelation', mapping_justification: 'semapv:ManualMappingCuration' } })
+  const builds = [1, 2, 3].map((upTo) => buildMapping({ facts, schema, decisions: mergeDecisions(changed, upTo), release: release.release, model: 'ssp' }).mapping)
+  const problems = checkLayers(builds)
+  const id = 'oscal-metadata:assembly:back-matter/assembly:resource'
+  assert.ok(problems.includes(`${id}: layer 1 decided it, but a later layer changes it`), problems.join('\n'))
+  assert.ok(problems.includes(`${id}: layer 3 decides it, but layer 1 already had`), problems.join('\n'))
+  assert.deepEqual(checkLayers([1, 2, 3].map((upTo) => buildMapping({ facts, schema, decisions: mergeDecisions(sources, upTo), release: release.release, model: 'ssp' }).mapping)), [])
+  assert.equal(slots(builds[2]).get(`${id}#title`).layer, 3)
+})
+
+test('SSSOM: justifications come from the pinned schema, and each record is checked', () => {
+  assert.equal(justifications.length, 9)
+  assert.ok(justifications.includes('semapv:LexicalMatching') && !justifications.includes('semapv:BackgroundKnowledgeBasedMatching'))
+  assert.deepEqual(checkEntries(decisions, { justifications, review, standards: lock.standards }), [])
+  const changed = structuredClone(decisions)
+  changed.general.find((r) => r.id === 'general.own-uuid').sssom.mapping_justification = 'semapv:Guessing'
+  changed.matches.find((r) => r.id === 'match.bibliography').sssom.predicate_id = 'skos:exactMatch'
+  changed.matches.find((r) => r.id === 'match.protocol-name').sssom.predicate_id = 'skos:closeMatch'
+  delete changed.matches.find((r) => r.id === 'match.resource-title').sssom.reviewer_label
+  changed.general.find((r) => r.id === 'general.root').sssom = { predicate_id: 'skos:exactMatch', mapping_justification: 'semapv:ManualMappingCuration' }
+  const bibliography = changed.matches.find((r) => r.id === 'match.bibliography')
+  changed.matches.push({ ...bibliography, id: 'match.test', layer: 2, sssom: { ...bibliography.sssom, predicate_id: 'skos:broadMatch' } })
+  const problems = checkEntries(changed, { justifications, review, standards: lock.standards })
+  for (const expected of [
+    'general.own-uuid: justification semapv:Guessing is not one SSSOM 1.0.0 allows',
+    'match.bibliography: without recorded answers an entry makes no claim about the kind of match',
+    "match.protocol-name: review proposal protocol-name-systemitem's answers give skos:exactMatch, not skos:closeMatch",
+    'match.resource-title: a reviewed entry names its reviewer and date',
+    'Fallback rule general.root carries an SSSOM record',
+    'Layer 2 matches entry match.test names no standards source',
+    'is both skos:exactMatch and skos:',
+  ]) assert.ok(problems.some((p) => p.includes(expected)), `${expected}\n${problems.join('\n')}`)
+  assert.equal(derivePredicate({ meaning: { answer: 'partly' }, context: { answer: 'yes' }, content: { answer: 'yes' }, preservation: { answer: 'yes' } }), 'skos:closeMatch')
+  assert.equal(derivePredicate({ meaning: { answer: 'yes' }, context: { answer: 'yes' }, content: { answer: 'yes' }, preservation: { answer: 'partly' } }), null)
 })
 
 test('a value also printed in an element that holds only text is copied as literal text', async () => {

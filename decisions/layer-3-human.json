@@ -1,0 +1,174 @@
+{
+  "about": "Layer 3, human-in-the-loop: decisions a person made, which may decide only what layers 1 and 2 left dangling. An entry with justification semapv:MappingReview was confirmed by its reviewer on its mapping_date; an entry with semapv:ManualMappingCuration and no reviewer is recorded but not yet reviewed. Removing an entry returns its item to the fallback.",
+  "general": [
+    {
+      "id": "general.uri",
+      "kind": "convention",
+      "applies": "A uri or uri-reference value",
+      "docbook": "link",
+      "register": "mapping.scalar-elements",
+      "why": "Chosen from the datatype alone: NIST describes only some uri values as locations, and others as identifiers or namespaces. Under review (DocBook's uri element, review proposal uri-identifiers).",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    }
+  ],
+  "matches": [
+    {
+      "id": "match.resource-link",
+      "kind": "convention",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink",
+      "carriedBy": "biblioentry",
+      "register": "mapping.native-docbook",
+      "why": "An rlink has no element of its own: its parts print in the resource's bibliography entry.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "id": "match.resource-title",
+      "kind": "semantic",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+      "member": "title",
+      "docbook": "title",
+      "register": "mapping.native-docbook",
+      "why": "A name given to the resource, for display, as its bibliography entry's title. Accepted from the reverse review (resource-title), 28 December 2026.",
+      "review": "resource-title",
+      "sssom": {
+        "predicate_id": "skos:exactMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28"
+      }
+    },
+    {
+      "id": "match.protocol-name",
+      "kind": "semantic",
+      "definition": "oscal-implementation-common:assembly:protocol",
+      "flag": "name",
+      "docbook": "systemitem",
+      "class": "protocol",
+      "value": true,
+      "register": "mapping.scalar-elements",
+      "why": "The protocol's IANA service name, printed as its entry's value in a systemitem of class protocol. Accepted from the reverse review (protocol-name-systemitem), 28 December 2026.",
+      "review": "protocol-name-systemitem",
+      "sssom": {
+        "predicate_id": "skos:exactMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28"
+      }
+    }
+  ],
+  "nameFields": [
+    {
+      "definition": "oscal-component-definition:assembly:defined-component",
+      "field": "title",
+      "kind": "semantic",
+      "why": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title.",
+      "review": "name-fields-title",
+      "sssom": {
+        "predicate_id": "skos:closeMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28"
+      }
+    },
+    {
+      "definition": "oscal-implementation-common:assembly:protocol",
+      "field": "title",
+      "kind": "semantic",
+      "why": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title.",
+      "review": "name-fields-title",
+      "sssom": {
+        "predicate_id": "skos:closeMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28"
+      }
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata/assembly:location",
+      "field": "title",
+      "kind": "semantic",
+      "why": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title.",
+      "review": "name-fields-title",
+      "sssom": {
+        "predicate_id": "skos:closeMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28"
+      }
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata/assembly:revision",
+      "field": "title",
+      "kind": "semantic",
+      "why": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title.",
+      "review": "name-fields-title",
+      "sssom": {
+        "predicate_id": "skos:closeMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28"
+      }
+    },
+    {
+      "definition": "oscal-implementation-common:assembly:authorized-privilege",
+      "field": "title",
+      "kind": "semantic",
+      "why": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title.",
+      "review": "name-fields-title",
+      "sssom": {
+        "predicate_id": "skos:closeMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28"
+      }
+    },
+    {
+      "definition": "oscal-implementation-common:assembly:system-user",
+      "field": "title",
+      "kind": "semantic",
+      "why": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title.",
+      "review": "name-fields-title",
+      "sssom": {
+        "predicate_id": "skos:closeMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28"
+      }
+    }
+  ],
+  "noMatch": [],
+  "clashTreatments": [
+    {
+      "clash": "placement:oscal-metadata:assembly:back-matter/assembly:resource#props",
+      "treatment": {
+        "element": "bibliomisc",
+        "label": "formalName"
+      },
+      "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026.",
+      "register": "mapping.native-docbook",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "clash": "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#@media-type",
+      "treatment": {
+        "element": "bibliomisc",
+        "label": "formalName"
+      },
+      "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026.",
+      "register": "mapping.native-docbook",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    }
+  ]
+}

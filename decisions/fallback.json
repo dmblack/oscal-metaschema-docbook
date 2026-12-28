@@ -1,0 +1,97 @@
+{
+  "about": "The generic fallback: shape-based conventions fixed in the generator, applied to whatever no layer decides, and the one clash rule that is generic. These are not mappings: they claim no equivalence, so they carry no SSSOM record. Placement, content and name-field clashes have no generic treatment: a converter refuses an instance that reaches one, until a layer decides it.",
+  "conventions": [
+    {
+      "id": "general.root",
+      "kind": "convention",
+      "applies": "The root assembly",
+      "docbook": "article",
+      "register": "mapping.native-docbook",
+      "why": "Not established by OSCAL, which declares no publication form. DocBook defines article as \"An article\", a component a book can contain; the schema allows it as a document's root. Whether a publication is one article or a book of them is the publication's decision (register identity.composition)."
+    },
+    {
+      "id": "general.named-assembly",
+      "kind": "convention",
+      "applies": "An assembly with a name field",
+      "docbook": "section",
+      "register": "mapping.native-docbook",
+      "why": "The section's title is the field NIST describes as the object's human-readable name."
+    },
+    {
+      "id": "general.sectioning-assembly",
+      "kind": "convention",
+      "applies": "An assembly without a name field that contains a section",
+      "docbook": "section",
+      "register": "mapping.native-docbook",
+      "why": "Titled with its formal name."
+    },
+    {
+      "id": "general.flat-records",
+      "kind": "convention",
+      "applies": "Repeated records of only flags and inline values",
+      "docbook": "seglistitem",
+      "register": "mapping.flat-records-segmentedlist",
+      "why": "A segmentedlist, one segtitle per formal name."
+    },
+    {
+      "id": "general.assembly-entry",
+      "kind": "convention",
+      "applies": "Any other assembly",
+      "docbook": "varlistentry",
+      "register": "mapping.items-variablelist",
+      "why": "The term is the formal name; the listitem holds its content."
+    },
+    {
+      "id": "general.scalar-entry",
+      "kind": "convention",
+      "applies": "A flag or a scalar field",
+      "docbook": "varlistentry",
+      "register": "mapping.items-variablelist",
+      "why": "The term is the formal name; the listitem holds the value."
+    },
+    {
+      "id": "general.unwrapped-prose",
+      "kind": "convention",
+      "applies": "A markup-multiline field NIST marks in-xml=\"UNWRAPPED\"",
+      "docbook": "para",
+      "register": "mapping.unwrapped-prose",
+      "why": "Its rendered blocks, without a term."
+    },
+    {
+      "id": "general.multiline-entry",
+      "kind": "convention",
+      "applies": "Any other markup-multiline field",
+      "docbook": "varlistentry",
+      "register": "markup.semantic",
+      "why": "The listitem holds its rendered blocks."
+    },
+    {
+      "id": "general.markup-line",
+      "kind": "convention",
+      "applies": "A markup-line value",
+      "docbook": "phrase",
+      "register": "markup.semantic",
+      "why": "Rendered inline DocBook, under the markup rules."
+    },
+    {
+      "id": "general.scalar",
+      "kind": "convention",
+      "applies": "Any other scalar value",
+      "docbook": "phrase",
+      "register": "output.datatype-role",
+      "why": "A phrase whose role is the value's datatype."
+    }
+  ],
+  "clashes": [
+    {
+      "id": "general.order-section",
+      "kind": "convention",
+      "clash": "order",
+      "treatment": {
+        "wrap": "section"
+      },
+      "register": "mapping.native-docbook",
+      "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026."
+    }
+  ]
+}

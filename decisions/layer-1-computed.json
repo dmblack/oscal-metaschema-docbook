@@ -1,0 +1,288 @@
+{
+  "about": "Layer 1, computed: decisions whose sources are the OSCAL definitions (metaschema, NIST text, allowed values) and the DocBook definitions (the 5.0 schema, its documentation, DocBook XSL behaviour) only. Pure in its sources; each entry says how it was made. No later layer may change these.",
+  "general": [
+    {
+      "id": "general.own-uuid",
+      "kind": "source-fact",
+      "applies": "An object's own uuid flag",
+      "docbook": "xml:id",
+      "register": "mapping.native-docbook",
+      "why": "NIST's machine-oriented identifier. It is the xml:id of the element printing the object, and is not printed.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "id": "general.indexed-token",
+      "kind": "source-fact",
+      "applies": "Another flag that an index constraint indexes",
+      "docbook": "xml:id",
+      "register": "identity.pointer-ids",
+      "why": "A human-oriented identifier that NIST's index names as a reference target. Not printed; whether it also prints is still to decide.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "id": "general.reference",
+      "kind": "source-fact",
+      "applies": "A value an index-has-key constraint checks",
+      "docbook": "xref",
+      "register": "mapping.reference-text",
+      "why": "NIST's index-has-key constraint declares the relationship. An xref with no text of its own when the target prints titled; a link holding the authored value when it prints untitled. What the xref displays is a convention under review (review proposal reference-display).",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "id": "general.ip-address",
+      "kind": "semantic",
+      "applies": "An ip-v4-address or ip-v6-address value",
+      "docbook": "systemitem",
+      "class": "ipaddress",
+      "datatypes": [
+        "ip-v4-address",
+        "ip-v6-address"
+      ],
+      "register": "mapping.scalar-elements",
+      "why": "The datatype declares the meaning: an ip-v4-address or ip-v6-address value is an IP address, which DocBook's systemitem class \"ipaddress\" defines as \"An IP address\".",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "id": "general.also-literal",
+      "kind": "source-fact",
+      "applies": "A value also printed in an element that holds text but not the value's element, such as pubdate",
+      "docbook": "(text)",
+      "register": "output.text-exact",
+      "why": "The also-element holds the authored value as its text, unchanged. The entry printing the value keeps its value element and datatype role.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    }
+  ],
+  "matches": [
+    {
+      "id": "match.document-title",
+      "kind": "semantic",
+      "definition": "oscal-metadata:assembly:metadata",
+      "member": "title",
+      "docbook": "title",
+      "in": "info",
+      "also": true,
+      "register": "mapping.native-docbook",
+      "why": "The document title. info entries are additional, because DocBook processing suppresses info (mapping.properties-visible).",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "id": "match.publication-date",
+      "kind": "semantic",
+      "definition": "oscal-metadata:assembly:metadata",
+      "member": "published",
+      "docbook": "pubdate",
+      "in": "info",
+      "also": true,
+      "register": "mapping.scalar-elements",
+      "why": "The date the document was made available.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "id": "match.control-label",
+      "kind": "semantic",
+      "definition": "oscal-ssp:assembly:implemented-requirement",
+      "flag": "control-id",
+      "docbook": "label",
+      "attribute": true,
+      "section": true,
+      "register": "mapping.label-attribute",
+      "why": "The section's label: an identifying string for presentation. The section's title is the formal name.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "id": "match.control-label",
+      "kind": "semantic",
+      "definition": "oscal-component-definition:assembly:implemented-requirement",
+      "flag": "control-id",
+      "docbook": "label",
+      "attribute": true,
+      "section": true,
+      "register": "mapping.label-attribute",
+      "why": "As in the SSP.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "id": "match.bibliography",
+      "kind": "semantic",
+      "definition": "oscal-metadata:assembly:back-matter",
+      "docbook": "bibliography",
+      "register": "mapping.native-docbook",
+      "why": "A collection of resources the document references.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "id": "match.bibliography-entry",
+      "kind": "semantic",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+      "docbook": "biblioentry",
+      "register": "mapping.native-docbook",
+      "why": "A resource associated with the document.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "id": "match.resource-summary",
+      "kind": "semantic",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource",
+      "member": "description",
+      "docbook": "abstract",
+      "register": "presentation.suppressed-elements",
+      "why": "A summary of the resource. DocBook XSL 1.79.2 does not print it in a bibliography entry, which DocBook allows; the publication profile decides.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "id": "match.resource-uri",
+      "kind": "semantic",
+      "definition": "oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink",
+      "flag": "href",
+      "docbook": "biblioid",
+      "class": "uri",
+      "register": "mapping.native-docbook",
+      "why": "An identifier for a document: a URL-based pointer to the resource.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    }
+  ],
+  "nameFields": [
+    {
+      "definition": "oscal-implementation-common:assembly:system-component",
+      "field": "title",
+      "kind": "semantic",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata/assembly:role",
+      "field": "title",
+      "kind": "semantic",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata/assembly:party",
+      "field": "name",
+      "kind": "semantic",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "definition": "oscal-ssp:assembly:system-information/assembly:information-type",
+      "field": "title",
+      "kind": "semantic",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "definition": "oscal-ssp:assembly:system-implementation/assembly:leveraged-authorization",
+      "field": "title",
+      "kind": "semantic",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    }
+  ],
+  "noMatch": [
+    {
+      "member": "remarks",
+      "closest": "note, remark",
+      "fails": [
+        "meaning"
+      ],
+      "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
+      "sssom": {
+        "predicate_id": "skos:exactMatch",
+        "object_id": "sssom:NoTermFound",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata/assembly:revision",
+      "closest": "revision",
+      "fails": [
+        "content"
+      ],
+      "why": "DocBook's revision requires a date; both OSCAL revision dates are optional.",
+      "sssom": {
+        "predicate_id": "skos:exactMatch",
+        "object_id": "sssom:NoTermFound",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata",
+      "member": "version",
+      "closest": "releaseinfo",
+      "fails": [
+        "meaning",
+        "context"
+      ],
+      "why": "A revision is not a release. revnumber matches but is valid only inside revision.",
+      "sssom": {
+        "predicate_id": "skos:exactMatch",
+        "object_id": "sssom:NoTermFound",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
+      "definition": "oscal-metadata:assembly:metadata",
+      "member": "last-modified",
+      "closest": "date",
+      "fails": [
+        "meaning"
+      ],
+      "why": "Storing a document is neither publication nor revision.",
+      "sssom": {
+        "predicate_id": "skos:exactMatch",
+        "object_id": "sssom:NoTermFound",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    }
+  ],
+  "clashTreatments": []
+}

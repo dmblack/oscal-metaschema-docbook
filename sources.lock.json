@@ -28,5 +28,28 @@
       "sha256": "853dce096f5b32fe0b157d8018d8fecf92022e9c79b5947a98b365679c7e31d7",
       "member": "docbook-xsl-1.79.2/fo/titlepage.templates.xml"
     }
-  }
+  },
+  "sssom": {
+    "version": "1.0.0",
+    "path": "vendor/sssom/1.0.0/sssom_schema.yaml",
+    "sha256": "dde9bd0aa706715859999685d58634cf26893f499523326f7e28fb3e11252ae1",
+    "licence": "vendor/sssom/1.0.0/LICENSE",
+    "source": {
+      "url": "https://github.com/mapping-commons/sssom/blob/v1.0.0/src/sssom_schema/schema/sssom_schema.yaml",
+      "commit": "658de421c21a686f1213ff41879c9245ac0b4925"
+    }
+  },
+  "skos": {
+    "version": "W3C Recommendation 18 August 2009",
+    "url": "https://www.w3.org/TR/2009/REC-skos-reference-20090818/",
+    "sha256": "3aa00cd16ee4d86d3a19b75501bb317d0b0c134e1f4029e9f3098c4dd3669e4c",
+    "vendored": false
+  },
+  "semapv": {
+    "version": "v2026-06-02",
+    "url": "https://github.com/mapping-commons/semantic-mapping-vocabulary/blob/v2026-06-02/semapv-terms.tsv",
+    "sha256": "c6ded8eaf10d7d26c13d15f1ffb4b467a296d0f58df89f82277abe34d3c05d85",
+    "vendored": false
+  },
+  "standards": []
 }

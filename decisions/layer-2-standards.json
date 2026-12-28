@@ -1,0 +1,8 @@
+{
+  "about": "Layer 2, standards: decisions resting on other sources, such as technical documentation publishing standards and mapping practice (see docs/standards-survey.md). Each entry names its source, pinned in sources.lock.json under standards, and may decide only what layer 1 left dangling.",
+  "general": [],
+  "matches": [],
+  "nameFields": [],
+  "noMatch": [],
+  "clashTreatments": []
+}

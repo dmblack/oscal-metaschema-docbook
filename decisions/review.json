@@ -1,5 +1,5 @@
 {
-  "about": "The reverse review: DocBook's vocabulary and structure read back against OSCAL, for every definition the mapping leaves on a generic convention or in a clash. Proposals are recorded here with an answer to each compatibility question, and change no mapping until a person accepts one and records it in decisions.json. Notes are recorded statements; each allows, disallows, printed or notPrinted claim is checked by the generator against the pinned DocBook schema or DocBook XSL title-page specification.",
+  "about": "The reverse review: DocBook's vocabulary and structure read back against OSCAL, for every definition the mapping leaves on a generic convention or in a clash. Proposals are recorded here with an answer to each compatibility question, and change no mapping until a person accepts one and it is recorded as a reviewed layer 3 entry (decisions/layer-3-human.json). Notes are recorded statements; each allows, disallows, printed or notPrinted claim is checked by the generator against the pinned DocBook schema or DocBook XSL title-page specification.",
   "acceptance": {
     "rule": "found-by-search",
     "decided": "2026-12-28",

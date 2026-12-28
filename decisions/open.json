@@ -1,5 +1,5 @@
 {
-  "about": "Clashes the generated mappings report that are recorded as open: each still needs a decision. The check fails on a clash not listed here, and on a listed clash that no longer occurs. A clash may carry a provisional treatment so that converted documents can be reviewed; the generator checks it against the DocBook schema, and the clash stays open. A converter refuses an instance that reaches an open clash without one.",
+  "about": "Clashes the generated mappings report that are recorded as open: each still needs a decision. The check fails on a clash not listed here, and on a listed clash that no longer occurs. An open clash is a dangling item. A layer may give it a treatment (clashTreatments), and every order clash takes the fallback's order rule; the generator checks each against the DocBook schema, and the clash stays open. A converter refuses an instance that reaches an open clash without a treatment.",
   "clashes": [
     {
       "id": "content:oscal-metadata:assembly:back-matter/assembly:resource#description",
@@ -7,75 +7,39 @@
     },
     {
       "id": "order:oscal-component-definition:assembly:capability",
-      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided.",
-      "provisional": {
-        "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
-      }
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
     },
     {
       "id": "order:oscal-component-definition:assembly:component-definition",
-      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided.",
-      "provisional": {
-        "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
-      }
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
     },
     {
       "id": "order:oscal-component-definition:assembly:defined-component",
-      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided.",
-      "provisional": {
-        "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
-      }
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
     },
     {
       "id": "order:oscal-implementation-common:assembly:system-component",
-      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided.",
-      "provisional": {
-        "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model, as for the other order clashes. Raised on 28 December 2026 when the reverse review's name-fields-title proposal was accepted: protocols and authorized privileges can now print as sections."
-      }
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
     },
     {
       "id": "order:oscal-implementation-common:assembly:system-user",
-      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided.",
-      "provisional": {
-        "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model, as for the other order clashes. Raised on 28 December 2026 when the reverse review's name-fields-title proposal was accepted: protocols and authorized privileges can now print as sections."
-      }
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
     },
     {
       "id": "order:oscal-metadata:assembly:metadata",
-      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided.",
-      "provisional": {
-        "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
-      }
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
     },
     {
       "id": "order:oscal-ssp:assembly:system-characteristics",
-      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided.",
-      "provisional": {
-        "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
-      }
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
     },
     {
       "id": "order:oscal-ssp:assembly:system-implementation",
-      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided.",
-      "provisional": {
-        "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
-      }
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
     },
     {
       "id": "order:oscal-ssp:assembly:system-security-plan",
-      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided.",
-      "provisional": {
-        "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
-      }
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
     },
     {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#base64",
@@ -91,12 +55,7 @@
     },
     {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#props",
-      "note": "The resource's other members: a biblioentry holds only bibliographic elements, so this member needs one (oscal-docbook mapping.md, Needed before implementation).",
-      "provisional": {
-        "element": "bibliomisc",
-        "label": "formalName",
-        "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026."
-      }
+      "note": "The resource's other members: a biblioentry holds only bibliographic elements, so this member needs one (oscal-docbook mapping.md, Needed before implementation)."
     },
     {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource#remarks",
@@ -104,12 +63,7 @@
     },
     {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#@media-type",
-      "note": "The resource's other members: a biblioentry holds only bibliographic elements, so this member needs one (oscal-docbook mapping.md, Needed before implementation).",
-      "provisional": {
-        "element": "bibliomisc",
-        "label": "formalName",
-        "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026."
-      }
+      "note": "The resource's other members: a biblioentry holds only bibliographic elements, so this member needs one (oscal-docbook mapping.md, Needed before implementation)."
     },
     {
       "id": "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#hashes",

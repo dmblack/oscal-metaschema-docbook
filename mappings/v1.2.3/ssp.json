@@ -12,10 +12,42 @@
       "sha256": "93e9d4a35a423488c909b97d3e43a9e7f5c7a3ca1320d8287d80de06c1de35d5"
     },
     "decisions": {
-      "sha256": "d27c3b5e85f024f1c1eb0a7f79436a67f84ea2ed6c094bcb9b47bbf4665e90ac",
+      "register": {
+        "path": "decisions/decisions.json",
+        "sha256": "1df768cb4594b246016baba4ec1066fc6a911ffd68206c016b4b5de7fc609113"
+      },
+      "fallback": {
+        "path": "decisions/fallback.json",
+        "sha256": "5707e8a1e5b725783469eae7096195c0c7dc7533086f62bbf2433ad1dc5fee03"
+      },
+      "layers": [
+        {
+          "layer": 1,
+          "name": "computed",
+          "path": "decisions/layer-1-computed.json",
+          "sha256": "50dd8f8f3ce8c749734c02f24502f2aab3bf5d8be88ba1b85ea0f910edb4f981"
+        },
+        {
+          "layer": 2,
+          "name": "standards",
+          "path": "decisions/layer-2-standards.json",
+          "sha256": "008e8d8e1efe751f57ed2d9e5388ffbee6785d946d90c997f3f729b82f80915c"
+        },
+        {
+          "layer": 3,
+          "name": "human",
+          "path": "decisions/layer-3-human.json",
+          "sha256": "b6528215b7c4ce9ecb87351bd712c5930084930bbba5323d5c371a1443694ec0"
+        }
+      ],
       "open": {
-        "sha256": "8c2128da79b54330fe3fc24f825250e674ba94db3afe34631348994e4d54fbab"
+        "path": "decisions/open.json",
+        "sha256": "1477a39a1cc6c57091b86e5f57438a147a98c2347274a9ee32ea5a493c48fca8"
       }
+    },
+    "sssom": {
+      "version": "1.0.0",
+      "sha256": "dde9bd0aa706715859999685d58634cf26893f499523326f7e28fb3e11252ae1"
     },
     "generator": [
       {
@@ -28,15 +60,19 @@
       },
       {
         "path": "src/mapping.mjs",
-        "sha256": "e225a26dc4a3f767fc71b3d4744a072a4dfad9da7878d79ae271f44fa065c3d7"
+        "sha256": "57e46164027f194c2b98de05e54c5080ccca709a973536e59e67ec0890068a0f"
+      },
+      {
+        "path": "src/layers.mjs",
+        "sha256": "f25d88a84e96daf56f4aad9f49a14e3f61bb7f7030ea322f280a146701030086"
       },
       {
         "path": "src/render.mjs",
-        "sha256": "9ddfb5f449d5199547d23e223f1ceb08296e324b5bc71d396ae05f5dda366d66"
+        "sha256": "f89bc75e337b289276245f10d3764e895d236990e03453fb6b463f53f1419dd5"
       },
       {
         "path": "scripts/generate.mjs",
-        "sha256": "be8c6d6c0ac98bc57220c078e8a485723d0107872783a8e99d0c99ec2c2038d5"
+        "sha256": "6edafa5224b18fae875682f0c86f351faf5d3bf6e0089f793d437cb973b85759"
       }
     ]
   },
@@ -55,6 +91,65 @@
       "definition": "A document-structure convention: a generic DocBook structure applied consistently to OSCAL facts where no equivalence is established. A choice, not a fact; the principle prefers it to an uncertain match."
     }
   ],
+  "layers": {
+    "order": [
+      {
+        "id": 1,
+        "name": "computed",
+        "sources": "The OSCAL definitions and the DocBook definitions only."
+      },
+      {
+        "id": 2,
+        "name": "standards",
+        "sources": "Other sources: technical documentation publishing standards and mapping practice, each pinned in sources.lock.json."
+      },
+      {
+        "id": 3,
+        "name": "human",
+        "sources": "A person's decision, with the evidence they relied on."
+      }
+    ],
+    "rule": "Layers apply in order. Each may decide only an item every earlier layer left dangling: one whose treatment is the fallback's, or that has an open clash. No layer may change what an earlier layer decided. What no layer decides takes the fallback.",
+    "predicates": "An entry without recorded answers to the compatibility questions makes no claim about the kind of match: skos:mappingRelation. An entry that names a review proposal takes its predicate from the answers: skos:exactMatch when meaning, context, content and preservation are all yes; skos:closeMatch when content and preservation are yes and meaning and context are yes or partly. A record that no DocBook equivalent was found is skos:exactMatch to sssom:NoTermFound, as in SSSOM's own example.",
+    "summary": {
+      "slots": {
+        "1": 43,
+        "2": 0,
+        "3": 19,
+        "fallback": 461
+      },
+      "entries": {
+        "1": 22,
+        "2": 0,
+        "3": 12
+      },
+      "clashes": {
+        "open": 14,
+        "treated": {
+          "1": 0,
+          "2": 0,
+          "3": 2,
+          "fallback": 6
+        },
+        "refused": 6
+      },
+      "unreviewed": [
+        "general.uri",
+        "match.resource-link",
+        "placement:oscal-metadata:assembly:back-matter/assembly:resource#props",
+        "placement:oscal-metadata:assembly:back-matter/assembly:resource/assembly:rlink#@media-type"
+      ]
+    }
+  },
+  "sssom": {
+    "mapping_set_id": "https://github.com/dmblack/oscal-metaschema-docbook/blob/main/mappings/v1.2.3/ssp.json",
+    "license": "https://opensource.org/license/mit",
+    "mapping_tool": "https://github.com/dmblack/oscal-metaschema-docbook",
+    "subject_source": "OSCAL v1.2.3 ssp model",
+    "subject_source_version": "v1.2.3",
+    "object_source": "DocBook 5.0",
+    "object_source_version": "5.0"
+  },
   "release": "v1.2.3",
   "model": "ssp",
   "root": "oscal-ssp:assembly:system-security-plan",
@@ -67,16 +162,24 @@
   "rules": [
     {
       "id": "general.also-literal",
+      "layer": 1,
       "kind": "source-fact",
       "applies": "A value also printed in an element that holds text but not the value's element, such as pubdate",
       "docbook": "(text)",
       "definition": null,
       "uses": 1,
       "register": "output.text-exact",
-      "why": "The also-element holds the authored value as its text, unchanged. The entry printing the value keeps its value element and datatype role."
+      "why": "The also-element holds the authored value as its text, unchanged. The entry printing the value keeps its value element and datatype role.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration",
+        "curation_rule": "general.also-literal",
+        "curation_rule_text": "The also-element holds the authored value as its text, unchanged. The entry printing the value keeps its value element and datatype role."
+      }
     },
     {
       "id": "general.assembly-entry",
+      "layer": "fallback",
       "kind": "convention",
       "applies": "Any other assembly",
       "docbook": "varlistentry",
@@ -90,6 +193,7 @@
     },
     {
       "id": "general.flat-records",
+      "layer": "fallback",
       "kind": "convention",
       "applies": "Repeated records of only flags and inline values",
       "docbook": "seglistitem",
@@ -103,6 +207,7 @@
     },
     {
       "id": "general.indexed-token",
+      "layer": 1,
       "kind": "source-fact",
       "applies": "Another flag that an index constraint indexes",
       "docbook": "xml:id",
@@ -112,10 +217,17 @@
       },
       "uses": 1,
       "register": "identity.pointer-ids",
-      "why": "A human-oriented identifier that NIST's index names as a reference target. Not printed; whether it also prints is still to decide."
+      "why": "A human-oriented identifier that NIST's index names as a reference target. Not printed; whether it also prints is still to decide.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration",
+        "curation_rule": "general.indexed-token",
+        "curation_rule_text": "A human-oriented identifier that NIST's index names as a reference target. Not printed; whether it also prints is still to decide."
+      }
     },
     {
       "id": "general.markup-line",
+      "layer": "fallback",
       "kind": "convention",
       "applies": "A markup-line value",
       "docbook": "phrase",
@@ -129,6 +241,7 @@
     },
     {
       "id": "general.multiline-entry",
+      "layer": "fallback",
       "kind": "convention",
       "applies": "Any other markup-multiline field",
       "docbook": "varlistentry",
@@ -142,6 +255,7 @@
     },
     {
       "id": "general.named-assembly",
+      "layer": "fallback",
       "kind": "convention",
       "applies": "An assembly with a name field",
       "docbook": "section",
@@ -154,7 +268,19 @@
       "why": "The section's title is the field NIST describes as the object's human-readable name."
     },
     {
+      "id": "general.order-section",
+      "layer": "fallback",
+      "kind": "convention",
+      "applies": null,
+      "docbook": null,
+      "definition": null,
+      "uses": 6,
+      "register": "mapping.native-docbook",
+      "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026."
+    },
+    {
       "id": "general.own-uuid",
+      "layer": 1,
       "kind": "source-fact",
       "applies": "An object's own uuid flag",
       "docbook": "xml:id",
@@ -164,10 +290,17 @@
       },
       "uses": 20,
       "register": "mapping.native-docbook",
-      "why": "NIST's machine-oriented identifier. It is the xml:id of the element printing the object, and is not printed."
+      "why": "NIST's machine-oriented identifier. It is the xml:id of the element printing the object, and is not printed.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration",
+        "curation_rule": "general.own-uuid",
+        "curation_rule_text": "NIST's machine-oriented identifier. It is the xml:id of the element printing the object, and is not printed."
+      }
     },
     {
       "id": "general.reference",
+      "layer": 1,
       "kind": "source-fact",
       "applies": "A value an index-has-key constraint checks",
       "docbook": "xref",
@@ -177,10 +310,17 @@
       },
       "uses": 8,
       "register": "mapping.reference-text",
-      "why": "NIST's index-has-key constraint declares the relationship. An xref with no text of its own when the target prints titled; a link holding the authored value when it prints untitled. What the xref displays is a convention under review (review proposal reference-display)."
+      "why": "NIST's index-has-key constraint declares the relationship. An xref with no text of its own when the target prints titled; a link holding the authored value when it prints untitled. What the xref displays is a convention under review (review proposal reference-display).",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration",
+        "curation_rule": "general.reference",
+        "curation_rule_text": "NIST's index-has-key constraint declares the relationship. An xref with no text of its own when the target prints titled; a link holding the authored value when it prints untitled. What the xref displays is a convention under review (review proposal reference-display)."
+      }
     },
     {
       "id": "general.root",
+      "layer": "fallback",
       "kind": "convention",
       "applies": "The root assembly",
       "docbook": "article",
@@ -194,6 +334,7 @@
     },
     {
       "id": "general.scalar",
+      "layer": "fallback",
       "kind": "convention",
       "applies": "Any other scalar value",
       "docbook": "phrase",
@@ -207,6 +348,7 @@
     },
     {
       "id": "general.scalar-entry",
+      "layer": "fallback",
       "kind": "convention",
       "applies": "A flag or a scalar field",
       "docbook": "varlistentry",
@@ -220,6 +362,7 @@
     },
     {
       "id": "general.sectioning-assembly",
+      "layer": "fallback",
       "kind": "convention",
       "applies": "An assembly without a name field that contains a section",
       "docbook": "section",
@@ -233,6 +376,7 @@
     },
     {
       "id": "general.uri",
+      "layer": 3,
       "kind": "convention",
       "applies": "A uri or uri-reference value",
       "docbook": "link",
@@ -242,10 +386,17 @@
       },
       "uses": 11,
       "register": "mapping.scalar-elements",
-      "why": "Chosen from the datatype alone: NIST describes only some uri values as locations, and others as identifiers or namespaces. Under review (DocBook's uri element, review proposal uri-identifiers)."
+      "why": "Chosen from the datatype alone: NIST describes only some uri values as locations, and others as identifiers or namespaces. Under review (DocBook's uri element, review proposal uri-identifiers).",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration",
+        "curation_rule": "general.uri",
+        "curation_rule_text": "Chosen from the datatype alone: NIST describes only some uri values as locations, and others as identifiers or namespaces. Under review (DocBook's uri element, review proposal uri-identifiers)."
+      }
     },
     {
       "id": "match.bibliography",
+      "layer": 1,
       "kind": "semantic",
       "applies": null,
       "docbook": "bibliography",
@@ -264,10 +415,17 @@
       ],
       "uses": 1,
       "register": "mapping.native-docbook",
-      "why": "A collection of resources the document references."
+      "why": "A collection of resources the document references.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration",
+        "curation_rule": "match.bibliography",
+        "curation_rule_text": "A collection of resources the document references."
+      }
     },
     {
       "id": "match.bibliography-entry",
+      "layer": 1,
       "kind": "semantic",
       "applies": null,
       "docbook": "biblioentry",
@@ -286,10 +444,17 @@
       ],
       "uses": 1,
       "register": "mapping.native-docbook",
-      "why": "A resource associated with the document."
+      "why": "A resource associated with the document.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration",
+        "curation_rule": "match.bibliography-entry",
+        "curation_rule_text": "A resource associated with the document."
+      }
     },
     {
       "id": "match.control-label",
+      "layer": 1,
       "kind": "semantic",
       "applies": null,
       "docbook": "label",
@@ -310,10 +475,17 @@
       ],
       "uses": 2,
       "register": "mapping.label-attribute",
-      "why": "The section's label: an identifying string for presentation. The section's title is the formal name."
+      "why": "The section's label: an identifying string for presentation. The section's title is the formal name.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration",
+        "curation_rule": "match.control-label",
+        "curation_rule_text": "The section's label: an identifying string for presentation. The section's title is the formal name."
+      }
     },
     {
       "id": "match.document-title",
+      "layer": 1,
       "kind": "semantic",
       "applies": null,
       "docbook": "title",
@@ -333,10 +505,17 @@
       ],
       "uses": 1,
       "register": "mapping.native-docbook",
-      "why": "The document title. info entries are additional, because DocBook processing suppresses info (mapping.properties-visible)."
+      "why": "The document title. info entries are additional, because DocBook processing suppresses info (mapping.properties-visible).",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration",
+        "curation_rule": "match.document-title",
+        "curation_rule_text": "The document title. info entries are additional, because DocBook processing suppresses info (mapping.properties-visible)."
+      }
     },
     {
       "id": "match.protocol-name",
+      "layer": 3,
       "kind": "semantic",
       "applies": null,
       "docbook": "systemitem",
@@ -357,10 +536,19 @@
       ],
       "uses": 1,
       "register": "mapping.scalar-elements",
-      "why": "The protocol's IANA service name, printed as its entry's value in a systemitem of class protocol. Accepted from the reverse review (protocol-name-systemitem), 28 December 2026."
+      "why": "The protocol's IANA service name, printed as its entry's value in a systemitem of class protocol. Accepted from the reverse review (protocol-name-systemitem), 28 December 2026.",
+      "sssom": {
+        "predicate_id": "skos:exactMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28",
+        "curation_rule": "match.protocol-name",
+        "curation_rule_text": "The protocol's IANA service name, printed as its entry's value in a systemitem of class protocol. Accepted from the reverse review (protocol-name-systemitem), 28 December 2026."
+      }
     },
     {
       "id": "match.publication-date",
+      "layer": 1,
       "kind": "semantic",
       "applies": null,
       "docbook": "pubdate",
@@ -380,10 +568,17 @@
       ],
       "uses": 1,
       "register": "mapping.scalar-elements",
-      "why": "The date the document was made available."
+      "why": "The date the document was made available.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration",
+        "curation_rule": "match.publication-date",
+        "curation_rule_text": "The date the document was made available."
+      }
     },
     {
       "id": "match.resource-link",
+      "layer": 3,
       "kind": "convention",
       "applies": null,
       "docbook": null,
@@ -397,10 +592,17 @@
       ],
       "uses": 1,
       "register": "mapping.native-docbook",
-      "why": "An rlink has no element of its own: its parts print in the resource's bibliography entry."
+      "why": "An rlink has no element of its own: its parts print in the resource's bibliography entry.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration",
+        "curation_rule": "match.resource-link",
+        "curation_rule_text": "An rlink has no element of its own: its parts print in the resource's bibliography entry."
+      }
     },
     {
       "id": "match.resource-summary",
+      "layer": 1,
       "kind": "semantic",
       "applies": null,
       "docbook": "abstract",
@@ -420,10 +622,17 @@
       ],
       "uses": 1,
       "register": "presentation.suppressed-elements",
-      "why": "A summary of the resource. DocBook XSL 1.79.2 does not print it in a bibliography entry, which DocBook allows; the publication profile decides."
+      "why": "A summary of the resource. DocBook XSL 1.79.2 does not print it in a bibliography entry, which DocBook allows; the publication profile decides.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration",
+        "curation_rule": "match.resource-summary",
+        "curation_rule_text": "A summary of the resource. DocBook XSL 1.79.2 does not print it in a bibliography entry, which DocBook allows; the publication profile decides."
+      }
     },
     {
       "id": "match.resource-title",
+      "layer": 3,
       "kind": "semantic",
       "applies": null,
       "docbook": "title",
@@ -443,10 +652,19 @@
       ],
       "uses": 1,
       "register": "mapping.native-docbook",
-      "why": "A name given to the resource, for display, as its bibliography entry's title. Accepted from the reverse review (resource-title), 28 December 2026."
+      "why": "A name given to the resource, for display, as its bibliography entry's title. Accepted from the reverse review (resource-title), 28 December 2026.",
+      "sssom": {
+        "predicate_id": "skos:exactMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28",
+        "curation_rule": "match.resource-title",
+        "curation_rule_text": "A name given to the resource, for display, as its bibliography entry's title. Accepted from the reverse review (resource-title), 28 December 2026."
+      }
     },
     {
       "id": "match.resource-uri",
+      "layer": 1,
       "kind": "semantic",
       "applies": null,
       "docbook": "biblioid",
@@ -467,15 +685,26 @@
       ],
       "uses": 1,
       "register": "mapping.native-docbook",
-      "why": "An identifier for a document: a URL-based pointer to the resource."
+      "why": "An identifier for a document: a URL-based pointer to the resource.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration",
+        "curation_rule": "match.resource-uri",
+        "curation_rule_text": "An identifier for a document: a URL-based pointer to the resource."
+      }
     }
   ],
   "nameFields": [
     {
       "definition": "oscal-implementation-common:assembly:system-component",
       "field": "title",
+      "layer": 1,
       "kind": "semantic",
       "status": "decided",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      },
       "nist": "A human readable name for the system component.",
       "docbook": {
         "of": "title",
@@ -485,8 +714,13 @@
     {
       "definition": "oscal-metadata:assembly:metadata/assembly:role",
       "field": "title",
+      "layer": 1,
       "kind": "semantic",
       "status": "decided",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      },
       "nist": "A name given to the role, which may be used by a tool for display and navigation.",
       "docbook": {
         "of": "title",
@@ -496,8 +730,13 @@
     {
       "definition": "oscal-metadata:assembly:metadata/assembly:party",
       "field": "name",
+      "layer": 1,
       "kind": "semantic",
       "status": "decided",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      },
       "nist": "The full name of the party. This is typically the legal name associated with the party.",
       "docbook": {
         "of": "title",
@@ -507,8 +746,13 @@
     {
       "definition": "oscal-ssp:assembly:system-information/assembly:information-type",
       "field": "title",
+      "layer": 1,
       "kind": "semantic",
       "status": "decided",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      },
       "nist": "A human readable name for the information type. This title should be meaningful within the context of the system.",
       "docbook": {
         "of": "title",
@@ -518,8 +762,13 @@
     {
       "definition": "oscal-ssp:assembly:system-implementation/assembly:leveraged-authorization",
       "field": "title",
+      "layer": 1,
       "kind": "semantic",
       "status": "decided",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      },
       "nist": "A human readable name for the leveraged authorization in the context of the system.",
       "docbook": {
         "of": "title",
@@ -529,8 +778,16 @@
     {
       "definition": "oscal-implementation-common:assembly:protocol",
       "field": "title",
+      "layer": 3,
       "kind": "semantic",
       "status": "decided",
+      "sssom": {
+        "predicate_id": "skos:closeMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28",
+        "curation_rule_text": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title."
+      },
       "nist": "A human readable name for the protocol (e.g., Transport Layer Security).",
       "docbook": {
         "of": "title",
@@ -540,8 +797,16 @@
     {
       "definition": "oscal-metadata:assembly:metadata/assembly:location",
       "field": "title",
+      "layer": 3,
       "kind": "semantic",
       "status": "decided",
+      "sssom": {
+        "predicate_id": "skos:closeMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28",
+        "curation_rule_text": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title."
+      },
       "nist": "A name given to the location, which may be used by a tool for display and navigation.",
       "docbook": {
         "of": "title",
@@ -551,8 +816,16 @@
     {
       "definition": "oscal-metadata:assembly:metadata/assembly:revision",
       "field": "title",
+      "layer": 3,
       "kind": "semantic",
       "status": "decided",
+      "sssom": {
+        "predicate_id": "skos:closeMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28",
+        "curation_rule_text": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title."
+      },
       "nist": "A name given to the document revision, which may be used by a tool for display and navigation.",
       "docbook": {
         "of": "title",
@@ -562,8 +835,16 @@
     {
       "definition": "oscal-implementation-common:assembly:authorized-privilege",
       "field": "title",
+      "layer": 3,
       "kind": "semantic",
       "status": "decided",
+      "sssom": {
+        "predicate_id": "skos:closeMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28",
+        "curation_rule_text": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title."
+      },
       "nist": "A human readable name for the privilege.",
       "docbook": {
         "of": "title",
@@ -573,8 +854,16 @@
     {
       "definition": "oscal-implementation-common:assembly:system-user",
       "field": "title",
+      "layer": 3,
       "kind": "semantic",
       "status": "decided",
+      "sssom": {
+        "predicate_id": "skos:closeMatch",
+        "mapping_justification": "semapv:MappingReview",
+        "reviewer_label": "maintainer",
+        "mapping_date": "2026-12-28",
+        "curation_rule_text": "Accepted from the reverse review (name-fields-title), 28 December 2026: the DocBook element was found by the generator's name search, and NIST describes the field as the object's name or title."
+      },
       "nist": "A name given to the user, which may be used by a tool for display and navigation.",
       "docbook": {
         "of": "title",
@@ -727,7 +1016,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -851,7 +1146,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -954,7 +1255,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -1056,7 +1363,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -1234,7 +1547,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -1429,7 +1748,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -1440,7 +1765,9 @@
           "kind": "order",
           "provisional": {
             "wrap": "section",
-            "why": "Keeps NIST's model order within DocBook's content model, as for the other order clashes. Raised on 28 December 2026 when the reverse review's name-fields-title proposal was accepted: protocols and authorized privileges can now print as sections."
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+            "rule": "general.order-section",
+            "layer": "fallback"
           }
         }
       ]
@@ -1504,7 +1831,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -1713,7 +2046,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -1724,7 +2063,9 @@
           "kind": "order",
           "provisional": {
             "wrap": "section",
-            "why": "Keeps NIST's model order within DocBook's content model, as for the other order clashes. Raised on 28 December 2026 when the reverse review's name-fields-title proposal was accepted: protocols and authorized privileges can now print as sections."
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+            "rule": "general.order-section",
+            "layer": "fallback"
           }
         }
       ]
@@ -1867,7 +2208,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -2142,7 +2489,8 @@
               "provisional": {
                 "element": "bibliomisc",
                 "label": "formalName",
-                "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026."
+                "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026.",
+                "layer": 3
               }
             }
           ]
@@ -2310,7 +2658,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry",
           "clashes": [
@@ -2438,7 +2792,8 @@
               "provisional": {
                 "element": "bibliomisc",
                 "label": "formalName",
-                "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026."
+                "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026.",
+                "layer": 3
               }
             }
           ]
@@ -2718,7 +3073,13 @@
             "why": "Storing a document is neither publication nor revision.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.scalar-entry"
         },
@@ -2748,7 +3109,13 @@
             "fails": [
               "meaning",
               "context"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.scalar-entry"
         },
@@ -2927,7 +3294,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -2938,7 +3311,9 @@
           "kind": "order",
           "provisional": {
             "wrap": "section",
-            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+            "rule": "general.order-section",
+            "layer": "fallback"
           }
         }
       ]
@@ -3147,7 +3522,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -3476,7 +3857,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -3515,7 +3902,13 @@
         "why": "DocBook's revision requires a date; both OSCAL revision dates are optional.",
         "fails": [
           "content"
-        ]
+        ],
+        "layer": 1,
+        "sssom": {
+          "predicate_id": "skos:exactMatch",
+          "object_id": "sssom:NoTermFound",
+          "mapping_justification": "semapv:ManualMappingCuration"
+        }
       },
       "flags": [],
       "members": [
@@ -3676,7 +4069,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -3822,7 +4221,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -3965,7 +4370,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -4099,7 +4510,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -4231,7 +4648,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -4334,7 +4757,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -4518,7 +4947,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -4632,7 +5067,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -4745,7 +5186,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -4884,7 +5331,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -5113,7 +5566,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -5279,7 +5738,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -5408,7 +5873,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -5651,7 +6122,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -5716,7 +6193,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -5819,7 +6302,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -6027,7 +6516,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -6092,7 +6587,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -6389,7 +6890,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -6400,7 +6907,9 @@
           "kind": "order",
           "provisional": {
             "wrap": "section",
-            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+            "rule": "general.order-section",
+            "layer": "fallback"
           }
         }
       ]
@@ -6513,7 +7022,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -6524,7 +7039,9 @@
           "kind": "order",
           "provisional": {
             "wrap": "section",
-            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+            "rule": "general.order-section",
+            "layer": "fallback"
           }
         }
       ]
@@ -6669,7 +7186,13 @@
             "why": "note is a message set off from the text; remark is for a draft manuscript. Neither is commentary.",
             "fails": [
               "meaning"
-            ]
+            ],
+            "layer": 1,
+            "sssom": {
+              "predicate_id": "skos:exactMatch",
+              "object_id": "sssom:NoTermFound",
+              "mapping_justification": "semapv:ManualMappingCuration"
+            }
           },
           "rule": "general.multiline-entry"
         }
@@ -7027,7 +7550,9 @@
           "kind": "order",
           "provisional": {
             "wrap": "section",
-            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+            "rule": "general.order-section",
+            "layer": "fallback"
           }
         }
       ]
@@ -7232,7 +7757,9 @@
       "detail": "NIST's model order puts remarks after protocols, which can print as a section; DocBook places a section's blocks before its subsections",
       "provisional": {
         "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model, as for the other order clashes. Raised on 28 December 2026 when the reverse review's name-fields-title proposal was accepted: protocols and authorized privileges can now print as sections."
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+        "rule": "general.order-section",
+        "layer": "fallback"
       }
     },
     {
@@ -7242,7 +7769,9 @@
       "detail": "NIST's model order puts remarks after authorized-privileges, which can print as a section; DocBook places a section's blocks before its subsections",
       "provisional": {
         "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model, as for the other order clashes. Raised on 28 December 2026 when the reverse review's name-fields-title proposal was accepted: protocols and authorized privileges can now print as sections."
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+        "rule": "general.order-section",
+        "layer": "fallback"
       }
     },
     {
@@ -7252,7 +7781,9 @@
       "detail": "NIST's model order puts document-ids, props, links, locations, parties, responsible-parties, actions, remarks after revisions, which can print as a section; DocBook places a section's blocks before its subsections",
       "provisional": {
         "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+        "rule": "general.order-section",
+        "layer": "fallback"
       }
     },
     {
@@ -7262,7 +7793,9 @@
       "detail": "NIST's model order puts security-impact-level, status, authorization-boundary, network-architecture, data-flow, responsible-parties, remarks after system-information, which can print as a section; DocBook places a section's blocks before its subsections",
       "provisional": {
         "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+        "rule": "general.order-section",
+        "layer": "fallback"
       }
     },
     {
@@ -7272,7 +7805,9 @@
       "detail": "NIST's model order puts users, inventory-items, remarks after leveraged-authorizations, which can print as a section; DocBook places a section's blocks before its subsections",
       "provisional": {
         "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+        "rule": "general.order-section",
+        "layer": "fallback"
       }
     },
     {
@@ -7282,7 +7817,9 @@
       "detail": "NIST's model order puts import-profile after metadata, which can print as a section; DocBook places a section's blocks before its subsections",
       "provisional": {
         "wrap": "section",
-        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. As in the native-mapping preview of 27 December 2026."
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+        "rule": "general.order-section",
+        "layer": "fallback"
       }
     },
     {
@@ -7319,7 +7856,8 @@
       "provisional": {
         "element": "bibliomisc",
         "label": "formalName",
-        "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026."
+        "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026.",
+        "layer": 3
       }
     },
     {
@@ -7340,7 +7878,8 @@
       "provisional": {
         "element": "bibliomisc",
         "label": "formalName",
-        "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026."
+        "why": "bibliomisc is DocBook's untyped bibliographic information. Each value prints labelled with its NIST formal name. As in the native-mapping preview of 27 December 2026.",
+        "layer": 3
       }
     },
     {

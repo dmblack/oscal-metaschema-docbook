@@ -1,8 +1,8 @@
 # Mapping layers
 
-Status: **proposed, not built** (2026-12-28). This page records the design and
-every consideration raised so far. The current generator still builds the
-mapping from a single `decisions/decisions.json`.
+Status: **built** (2026-12-28). This page records the design, every
+consideration raised, the choices made, and what the build found. How to run
+and check it is in the [README](../README.md#layers).
 
 The survey of other publishing and mapping practice behind this design is in
 [standards-survey.md](standards-survey.md).
@@ -89,9 +89,9 @@ The mapping set as a whole needs `mapping_set_id` and `license` (MIT).
 | Layer | Justification (SEMAPV) | Notes |
 |---|---|---|
 | 1, name search | `LexicalMatching` | "A matching process based on a lexical comparison between one or more syntactic features of the subject with one or more syntactic features of the object." |
-| 1, rules from declared definitions (uuid → `xml:id`, references → links) | To decide when building | The rule is written once and applied mechanically. `LogicalReasoning` means "inferences made by a logical reasoner", which these rules are not. Candidates are `CompositeMatching`, or `ManualMappingCuration` with `curation_rule`, which records that a person wrote the rule. |
+| 1, rules from declared definitions (uuid → `xml:id`, references → links) | `ManualMappingCuration`, with the rule as `curation_rule` and its text as `curation_rule_text` (chosen 2026-12-28) | The rule is written once and applied mechanically. `LogicalReasoning` means "inferences made by a logical reasoner", which these rules are not. Manual curation with the rule records that a person wrote the rule and the tool applied it. |
 | 1, semantic matches (NIST text read against DocBook text) | `ManualMappingCuration` | The sources are OSCAL and DocBook only, so they belong in layer 1. But a person compared the texts, and SSSOM defines this justification as "performed by a human agent and based on human judgement and domain knowledge". The layer is pure in its sources; the justification says how each entry was made. There are 10 such treatments in each model. |
-| 2 | `BackgroundKnowledgeBasedMatching` where the target SSSOM version allows it, else `ManualMappingCuration` with `curation_rule_text` citing the source | SEMAPV (v2026-06-02) defines it as exploiting "background knowledge from external resources". SSSOM's development schema allows it, but the released SSSOM 1.0.0 does not. |
+| 2 | `ManualMappingCuration` with `curation_rule_text` citing the source, while SSSOM 1.0.0 is the target (chosen 2026-12-28) | SEMAPV (v2026-06-02) has `BackgroundKnowledgeBasedMatching`, "background knowledge from external resources", which fits better. SSSOM's development schema allows it, but the released 1.0.0, which this project pins, does not. |
 | 3 | `ManualMappingCuration`; `MappingReview` when someone else confirms it | |
 
 ### SKOS checks we can run
@@ -102,39 +102,70 @@ The mapping set as a whole needs `mapping_set_id` and `license` (MIT).
 - `exactMatch` is disjoint with `broadMatch` and `relatedMatch`. An entry that
   is both is an error.
 
-## What moves where
-
-The current mapping, by rule kind, counted in the generated mappings for OSCAL
-1.2.3:
-
-| | Component | SSP | Proposed home |
-|---|---|---|---|
-| Source fact (uuid → `xml:id`, references → links) | 25 | 39 | Layer 1 |
-| Semantic (NIST text read against DocBook text) | 10 | 10 | Layer 1, justified as manual curation |
-| Convention (generic sections, entries, lists) | 238 | 377 | Fallback, except conventions that are choices |
-| Open clashes | 12 | 14 | Dangling: layer 2, layer 3 or the fallback's clash rule |
-
-Also to place:
+## Choices made (2026-12-28)
 
 - **The three accepted review proposals** (`name-fields-title`, `resource-title`,
-  `protocol-name-systemitem`, commit f88de77). The name search found them and
-  the schema checks passed, but the meaning answers were written by a person, and
-  for name fields that answer was "partly". They are a `closeMatch` at best.
-  They stay in layer 1 only if a name match plus passing schema checks counts as
-  computed; otherwise they move to layer 3.
-- **The `noMatch` entries** and their failed questions. The failed questions are
-  judgements, so the entries become `NoTermFound` entries with a justification.
-- **The provisional clash treatments** in `decisions/open.json`. They are
-  opinions unless they become the fallback's clash rule.
+  `protocol-name-systemitem`) are layer 3 entries. The name search found them
+  and the schema checks passed, but a person wrote the meaning answers. The
+  maintainer accepted them on 2026-12-28, so they are recorded as
+  `semapv:MappingReview`, with the predicate their answers give:
+  `skos:exactMatch` for resource titles and protocol names, `skos:closeMatch`
+  for name fields (meaning "partly").
+- **Rules applied as written** carry `semapv:ManualMappingCuration` with the rule
+  as `curation_rule`.
+- **SSSOM 1.0.0**, the released version, is the target.
 
-## Effects on the output
+## Where each decision sits
 
-- Anything that leaves layer 1 takes the fallback until layer 2 or layer 3
-  decides it.
-- Some PDFs change back. For example, revisions in the NIST SSP example return
-  from numbered sections titled with the revision's title to the generic
-  "Revision History Entry".
-- oscal-docbook's test assertions for f88de77 change again.
+| | Entries | Notes |
+|---|---|---|
+| Fallback | 10 conventions, 1 clash rule | root, sections, entries, lists, prose, scalar values; every order clash wraps later blocks in a section |
+| Layer 1, computed | 22 | 5 general rules (4 source facts: own uuid, indexed token, reference, also-literal; the ip-address datatype rule), 8 semantic matches, 5 name fields, 4 no-match records |
+| Layer 2, standards | 0 | No current decision rests on another source |
+| Layer 3, human | 12 | 8 reviewed (resource title, protocol name, 6 name fields); 4 recorded but not reviewed: `general.uri`, `match.resource-link`, and the two `bibliomisc` clash treatments |
+
+Every entry without recorded answers is `skos:mappingRelation`: it asserts a
+mapping and makes no claim about its kind. No match type was assigned by hand.
+
+Slots by layer, from the generated mappings for OSCAL 1.2.3:
+
+| | Fallback | Layer 1 | Layer 2 | Layer 3 |
+|---|---|---|---|---|
+| Component | 262 | 29 | 0 | 17 |
+| SSP | 461 | 43 | 0 | 19 |
+
+Open clashes: 12 in the component model, 14 in the SSP. The fallback's order
+rule treats 4 and 6 of them, layer 3 treats 2 in each, and 6 in each have no
+treatment, so a converter refuses an instance that reaches one.
+
+## What the build showed
+
+- **The output did not change.** oscal-docbook converted three documents with
+  the layered mappings: the NIST SSP example with its one resource's remarks
+  deleted, and the OSCAL Ops component definition and SSP. The DocBook was
+  byte-identical to the output at f88de77, and the conversion logs matched.
+  oscal-docbook's 61 tests pass. Apart from the added layer and SSSOM fields,
+  the only change in the mappings is the order clashes' reason, which now comes
+  from the one fallback rule.
+- **Without layer 3, its items take the fallback.** In a layer-1 build, URI
+  values print as plain values (`phrase role="uri"`), protocol names lose their
+  `systemitem`, and the name-field clashes return. The tests check this.
+- **A layer's own decisions can create clashes.** The clash on a link's media
+  type occurs only because `match.resource-link` (layer 3) prints a link's parts
+  in its bibliography entry. The check lets the layer that causes a clash treat
+  it; it fails only when an earlier layer had already treated the clash.
+- **References follow their targets.** The reference rule is layer 1, but whether
+  a reference prints as `xref` or `link` depends on whether its target prints
+  titled, which a later layer may decide. The check compares a reference's rule,
+  not the element it prints as.
+
+## Not yet built
+
+- An SSSOM TSV file next to each mapping. It needs `subject_id` and `object_id`
+  as CURIEs, so it waits on a documented prefix scheme for OSCAL definitions and
+  DocBook elements.
+- `mapping_tool_version`: the package version is 0.0.0, so the generator's file
+  checksums in `inputs` identify the tool instead.
 
 ## Questions still open
 

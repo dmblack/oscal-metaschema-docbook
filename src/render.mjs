@@ -62,18 +62,29 @@ export function renderMapping(mapping, open, decisions) {
   out.push('| Input | Version |', '|---|---|')
   out.push(`| OSCAL definitions | ${code(mapping.inputs.oscal.package)} ${mapping.inputs.oscal.packageVersion}, model ${code(mapping.model)} |`)
   out.push(`| DocBook schema | DocBook ${mapping.inputs.docbook.version} RELAX NG, sha256 ${code(mapping.inputs.docbook.sha256.slice(0, 16))}… |`)
-  out.push(`| Decisions | ${code('decisions/decisions.json')}, sha256 ${code(mapping.inputs.decisions.sha256.slice(0, 16))}… |`, '')
+  const d = mapping.inputs.decisions
+  for (const file of [d.register, d.fallback, ...d.layers]) out.push(`| ${file.layer ? `Layer ${file.layer} (${file.name})` : file === d.register ? 'Register' : 'Fallback'} | ${code(file.path)}, sha256 ${code(file.sha256.slice(0, 16))}… |`)
+  out.push(`| SSSOM | ${mapping.inputs.sssom.version}, sha256 ${code(mapping.inputs.sssom.sha256.slice(0, 16))}… |`, '')
   out.push(`The model reaches ${mapping.counts.definitions} definitions: ${mapping.counts.assemblies} assemblies, whose fields and flags are listed with them.`, '')
 
   out.push('## Principle', '', `> ${mapping.principle}`, '')
   out.push('Each rule is one of these kinds:', '')
   for (const k of mapping.kinds) out.push(`- **${k.id}.** ${k.definition}`)
   out.push('')
+  const s = mapping.layers.summary
+  out.push('## Layers', '', mapping.layers.rule, '')
+  out.push('| Layer | Sources | Entries | Slots decided |', '|---|---|---|---|')
+  for (const l of mapping.layers.order) out.push(`| ${l.id}, ${l.name} | ${cell(l.sources)} | ${s.entries[l.id]} | ${s.slots[l.id]} |`)
+  out.push(`| Fallback | Shape-based conventions fixed in the generator | – | ${s.slots.fallback} |`, '')
+  out.push(`A slot is a definition's treatments, or a flag's or member's placement, value element or also-copy. ${s.clashes.open} clashes are open: ${s.clashes.treated.fallback} take the fallback's order rule, ${s.clashes.treated[1] + s.clashes.treated[2] + s.clashes.treated[3]} take a layer's treatment, and ${s.clashes.refused} have none, so a converter refuses an instance that reaches one.`, '')
+  if (s.unreviewed.length) out.push(`Layer 3 entries recorded but not yet reviewed: ${s.unreviewed.map(code).join(', ')}.`, '')
+  out.push(`Each entry carries an SSSOM 1.0.0 record. ${mapping.layers.predicates}`, '')
   out.push('## Rules applied', '', 'The DocBook definition is read from the schema, not written by hand.', '')
-  out.push('| Rule | Kind | Applies to | DocBook | DocBook definition | Uses | Register rule |', '|---|---|---|---|---|---|---|')
+  out.push('| Rule | Layer | Kind | Applies to | DocBook | DocBook definition | SSSOM | Uses | Register rule |', '|---|---|---|---|---|---|---|---|---|')
   for (const r of mapping.rules) {
-    const produced = r.carriedBy ? `(carried by ${r.carriedBy})` : `${r.docbook}${r.class ? ` class="${r.class}"` : ''}`
-    out.push(`| ${code(r.id)} | ${r.kind} | ${cell(r.applies ?? r.why)} | ${code(produced)} | ${r.definition ? `${code(r.definition.of)}: "${cell(r.definition.text)}"` : ''} | ${r.uses} | ${code(r.register ?? '')} |`)
+    const produced = r.carriedBy ? `(carried by ${r.carriedBy})` : r.docbook ? `${r.docbook}${r.class ? ` class="${r.class}"` : ''}` : ''
+    const sssom = r.sssom ? `${code(r.sssom.predicate_id)}, ${code(r.sssom.mapping_justification)}${r.sssom.reviewer_label ? `, reviewed by ${r.sssom.reviewer_label} ${r.sssom.mapping_date}` : ''}` : ''
+    out.push(`| ${code(r.id)} | ${r.layer} | ${r.kind} | ${cell(r.applies ?? r.why)} | ${produced ? code(produced) : ''} | ${r.definition ? `${code(r.definition.of)}: "${cell(r.definition.text)}"` : ''} | ${sssom} | ${r.uses} | ${code(r.register ?? '')} |`)
   }
   out.push('')
   out.push('### Semantic rules: the two texts', '', "Each semantic rule rests on NIST's description of what it maps and DocBook's definition of what it produces. Both are generated.", '')
@@ -84,7 +95,7 @@ export function renderMapping(mapping, open, decisions) {
       out.push(`| ${code(r.id)} | ${what} | ${e.text ? `"${cell(e.text)}"` : e.datatype ? 'The datatype' : ''} | ${r.definition ? `${code(r.definition.of)}: "${cell(r.definition.text)}"` : ''} |`)
     }
   }
-  for (const n of mapping.nameFields) out.push(`| name field (${n.status}) | ${code(n.definition)} ${code(n.field)} | "${cell(n.nist ?? '')}" | ${code(n.docbook.of)}: "${cell(n.docbook.text)}" |`)
+  for (const n of mapping.nameFields) out.push(`| name field (layer ${n.layer}, ${n.status}${n.sssom ? `, ${code(n.sssom.predicate_id)}` : ''}) | ${code(n.definition)} ${code(n.field)} | "${cell(n.nist ?? '')}" | ${code(n.docbook.of)}: "${cell(n.docbook.text)}" |`)
   out.push('')
   out.push('### Why', '')
   for (const r of mapping.rules) out.push(`- **${code(r.id)}.** ${r.why}`)
@@ -92,8 +103,8 @@ export function renderMapping(mapping, open, decisions) {
 
   out.push('## Open clashes', '', `A clash is a place where the rules and DocBook's schema disagree, or where the rules leave a choice to a person. ${mapping.clashes.length} are open.`, '')
   const withProvisional = mapping.clashes.filter((c) => c.provisional).length
-  out.push(`${withProvisional} carry a provisional treatment, so that converted documents can be reviewed. Without one, a converter refuses a document that reaches a placement or order clash, or a content clash with content the element cannot hold; it applies the generated treatment at a name-field clash and reports it as undecided.`, '')
-  out.push('| Kind | Where | What | To decide | Provisional treatment |', '|---|---|---|---|---|')
+  out.push(`${withProvisional} carry a treatment, from a layer or the fallback's order rule, so that converted documents can be reviewed; a converter reports each use. Without one, a converter refuses a document that reaches a placement or order clash, or a content clash with content the element cannot hold; it applies the generated treatment at a name-field clash and reports it as undecided.`, '')
+  out.push('| Kind | Where | What | To decide | Treatment |', '|---|---|---|---|---|')
   for (const c of mapping.clashes) out.push(`| ${c.kind} | ${c.definition ? `[${cell(formalNames.get(c.definition) ?? c.definition)}](#${anchor(c.definition)})` : 'DocBook'}${c.part ? ` ${code(c.part)}` : ''} | ${cell(c.detail)} | ${cell(open.get(c.id)?.note ?? '')} | ${c.provisional ? cell(provisionalText(c.provisional)) : NONE[c.kind]} |`)
   out.push('')
 
@@ -144,7 +155,7 @@ const NONE = {
 function provisionalText(p) {
   const what = p.nameField ? 'Treated as a name field.' : p.wrap ? 'Blocks after a subsection print in a section titled with their formal name.'
     : `\`${p.element}\`${p.label ? ', each value labelled with its formal name' : ''}.`
-  return `${what} ${p.why}`
+  return `${p.layer === 'fallback' ? 'Fallback' : `Layer ${p.layer}`}: ${what} ${p.why}`
 }
 
 /** The compatibility questions a considered element fails, as a sentence. */
