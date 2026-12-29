@@ -18,6 +18,10 @@
       "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
     },
     {
+      "id": "order:oscal-component-definition:assembly:implemented-requirement",
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
+    },
+    {
       "id": "order:oscal-implementation-common:assembly:system-component",
       "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
     },
@@ -27,6 +31,34 @@
     },
     {
       "id": "order:oscal-metadata:assembly:metadata",
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
+    },
+    {
+      "id": "order:oscal-ssp:assembly:authorization-boundary",
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
+    },
+    {
+      "id": "order:oscal-ssp:assembly:by-component",
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
+    },
+    {
+      "id": "order:oscal-ssp:assembly:by-component/assembly:export",
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
+    },
+    {
+      "id": "order:oscal-ssp:assembly:data-flow",
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
+    },
+    {
+      "id": "order:oscal-ssp:assembly:implemented-requirement",
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
+    },
+    {
+      "id": "order:oscal-ssp:assembly:network-architecture",
+      "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
+    },
+    {
+      "id": "order:oscal-ssp:assembly:statement",
       "note": "DocBook places a section's blocks before its subsections, so model order cannot be kept as it is. The native-mapping preview wrapped later blocks in a section titled with the member's formal name; that is not decided."
     },
     {

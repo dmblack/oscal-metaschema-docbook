@@ -38,6 +38,18 @@
       }
     },
     {
+      "id": "general.uuid-reference",
+      "kind": "source-fact",
+      "applies": "A uuid value other than an object's own uuid, or a uri-reference value that is # followed by a uuid, where no index-has-key constraint finds a target",
+      "docbook": "xref",
+      "register": "mapping.reference-text",
+      "why": "NIST defines machine-oriented identifiers (datatype uuid) as giving \"a persistent identity for an entity within the OSCAL models, which can be used in other locations within related OSCAL models to reference the associated entity\" (Identifier Use and UUIDs). A uri-reference is formatted per RFC 3986, where a reference that is only a fragment is a same-document reference (section 4.4). So the value refers to the object in the document whose own uuid it is. Printed as general.reference prints: an xref with no text of its own when the target prints titled, a link holding the authored value when it prints untitled. When the document holds no object with that uuid, as in a plan that leverages another, the authored value prints unlinked and is reported as unresolved.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration"
+      }
+    },
+    {
       "id": "general.ip-address",
       "kind": "semantic",
       "applies": "An ip-v4-address or ip-v6-address value",

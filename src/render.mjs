@@ -30,7 +30,10 @@ function part(p, formalNames) {
   if (p.as === 'assembly') return `See [${cell(formalNames.get(p.definition) ?? p.definition)}](#${anchor(p.definition)})`
   let text = `${code('varlistentry')}, term "${cell(p.term.formalName)}", value ${value(p.value)}`
   if (p.also) text += `; also ${code(p.also.element)} in ${code(p.also.in)}${p.also.value?.text === 'literal' ? ' as its literal text' : ''}`
-  if (p.references) text += `. Inside ${p.references.map((r) => `${code(r.context)}: ${r.element === 'xref' ? code('xref') : r.element === 'link' ? code('link linkend') : r.element} to index ${code(r.index)}`).join('; ')}`
+  const declared = (p.references ?? []).filter((r) => !r.identity)
+  const identity = (p.references ?? []).filter((r) => r.identity)
+  if (declared.length) text += `. Inside ${declared.map((r) => `${code(r.context)}: ${r.element === 'xref' ? code('xref') : r.element === 'link' ? code('link linkend') : r.element} to index ${code(r.index)}`).join('; ')}`
+  if (identity.length) text += `. ${identity.map((r) => `${r.fragment ? `When it is ${code(r.fragment)} and a uuid` : 'By uuid'}: ${r.element} to the object with that uuid; ${r.missing} when there is none`).join('; ')}`
   if (p.flags?.length) text += `. Flags: ${p.flags.map((f) => `${code(`@${f.name}`)} ${f.as === 'entry' ? 'as an entry' : f.as}`).join(', ')}`
   return text
 }

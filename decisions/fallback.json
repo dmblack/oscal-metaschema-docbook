@@ -26,6 +26,14 @@
       "why": "Titled with its formal name."
     },
     {
+      "id": "general.identified-assembly",
+      "kind": "convention",
+      "applies": "An assembly without a name field whose own uuid NIST requires",
+      "docbook": "section",
+      "register": "mapping.native-docbook",
+      "why": "NIST requires the assembly to carry a machine-oriented identifier, which NIST defines as \"a persistent identity for an entity within the OSCAL models\". Each entity prints as a section, titled with its formal name, so that it can be referred to and nested lists stay shallow."
+    },
+    {
       "id": "general.flat-records",
       "kind": "convention",
       "applies": "Repeated records of only flags and inline values",

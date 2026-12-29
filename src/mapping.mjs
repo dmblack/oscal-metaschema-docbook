@@ -86,6 +86,10 @@ export function buildMapping({ facts, schema, decisions, release, model }) {
       const provisional = !decidedNameFields.has(definition.id) && provisionalNameFields.get(definition.id)?.clash
       treatments.push({ when: required ? 'always' : 'name-field-present', element: 'section', title: { member: field }, rule: 'general.named-assembly', ...(provisional && { provisional }) })
     }
+    // An entity: NIST requires the assembly to carry its own machine-oriented identifier (general.identified-assembly).
+    const identity = definition.flags.find((flag) => flag.name === 'uuid' && flag.definition.datatype === 'uuid' && flag.required)
+    if (!treatments.length && identity && active.has('general.identified-assembly'))
+      treatments.push({ when: 'always', element: 'section', title: { formalName: definition.formalName }, rule: 'general.identified-assembly' })
     fixed.set(definition.id, treatments)
   }
   /** Whether an assembly can print as a section, to a fixed point over containment. */
@@ -133,12 +137,27 @@ export function buildMapping({ facts, schema, decisions, release, model }) {
   const referencesOf = (definition, key) => facts.references.filter((reference) => reference.definition === definition &&
     (key.flag ? reference.flag === key.flag : key.field ? reference.field === key.field : reference.value === true))
     .map((reference) => ({ index: reference.index, context: reference.context, ...targetKind(reference.index) }))
+  /**
+   * A reference by machine-oriented identity (general.uuid-reference): a uuid value, or a uri-reference that is `#`
+   * and a uuid. Its target is the object in the document whose own uuid it is, if there is one. It comes after any
+   * reference an index constraint declares, and applies when those find no target.
+   */
+  const identityReference = (datatype) => {
+    if (!active.has('general.uuid-reference')) return []
+    const fragment = datatype === 'uri-reference'
+    if (datatype !== 'uuid' && !fragment) return []
+    return [{ identity: 'uuid', ...(fragment && { fragment: '#' }), element: 'xref or link', text: 'generated when the target prints titled, otherwise the authored value',
+      missing: 'the authored value, unlinked, reported as unresolved', rule: 'general.uuid-reference' }]
+  }
 
   /** A flag's treatment within its parent. */
   const flagTreatment = (parent, flag) => {
     const datatype = flag.definition.datatype
     const match = matchesFor(parent, { flag: flag.name })[0]
-    const references = referencesOf(parent, { flag: flag.name })
+    const declared = referencesOf(parent, { flag: flag.name })
+    const own = parent.kind === 'assembly' && flag.name === 'uuid' && datatype === 'uuid'
+    // An index constraint is tried first; identity applies when it finds no target, as for a conditional index.
+    const references = own ? declared : [...declared, ...identityReference(datatype)]
     if (match?.value) {
       // A value match keeps the flag's entry and changes only the element that prints its value.
       used.add(`${match.id}@${match.definition}`)
@@ -148,13 +167,14 @@ export function buildMapping({ facts, schema, decisions, release, model }) {
     if (parent.kind === 'assembly' && flag.name === 'uuid' && datatype === 'uuid') return { as: 'xml:id', printed: false, rule: 'general.own-uuid' }
     if (facts.anchors.some((anchor) => anchor.definition === parent && anchor.flag === flag.name)) return { as: 'xml:id', printed: false, rule: 'general.indexed-token' }
     const value = valueOf(datatype)
-    return { as: 'entry', term: { formalName: flag.formalName }, value, ...(references.length && { references }), rule: references.length ? 'general.reference' : 'general.scalar-entry' }
+    return { as: 'entry', term: { formalName: flag.formalName }, value, ...(references.length && { references }), rule: references.length ? references[0].rule : 'general.scalar-entry' }
   }
   /** A field member's treatment within its parent. */
   const fieldTreatment = (parent, member) => {
     const field = member.definition
     const match = matchesFor(parent, { member: member.jsonKey })[0] ?? matchesFor(parent, { member: member.name })[0]
-    const references = [...referencesOf(field, { value: true }), ...referencesOf(parent, { field: member.name })]
+    const declared = [...referencesOf(field, { value: true }), ...referencesOf(parent, { field: member.name })]
+    const references = [...declared, ...identityReference(field.datatype)]
     const flags = field.flags.map((flag) => ({ name: flag.name, formalName: flag.formalName, datatype: flag.definition.datatype, ...flagTreatment(field, flag) }))
     const base = { ...(flags.length && { flags }), ...(references.length && { references }) }
     if (match) {
@@ -171,7 +191,7 @@ export function buildMapping({ facts, schema, decisions, release, model }) {
     const none = noMatchFor(parent, member.name)
     if (none) used.add(`no-match@${none.definition ?? ''}#${none.member ?? ''}`)
     return { as: 'entry', term: { formalName: member.formalName }, value: valueOf(field.datatype), ...base, ...(none && { considered: { closest: none.closest, why: none.why, fails: none.fails, layer: none.layer, sssom: none.sssom } }),
-      rule: field.datatype === 'markup-multiline' ? 'general.multiline-entry' : references.length ? 'general.reference' : 'general.scalar-entry' }
+      rule: field.datatype === 'markup-multiline' ? 'general.multiline-entry' : references.length ? references[0].rule : 'general.scalar-entry' }
   }
 
   const definitions = []
@@ -327,7 +347,7 @@ function ruleUses(definitions) {
   const uses = new Map()
   const add = (ids) => { for (const id of new Set(ids.filter(Boolean))) uses.set(id, (uses.get(id) ?? 0) + 1) }
   const clashRules = (p) => (p.clashes ?? []).map((c) => c.provisional?.rule)
-  const partRules = (p) => [p.rule, p.value?.rule, p.also?.rule, p.also?.value?.rule, ...clashRules(p), ...(p.flags ?? []).flatMap(partRules)]
+  const partRules = (p) => [p.rule, p.value?.rule, p.also?.rule, p.also?.value?.rule, ...(p.references ?? []).map((r) => r.rule), ...clashRules(p), ...(p.flags ?? []).flatMap(partRules)]
   for (const d of definitions) {
     for (const t of d.treatments) add([t.rule])
     for (const c of clashRules(d)) add([c])

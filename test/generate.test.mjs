@@ -236,3 +236,36 @@ test('review: an accepted proposal must be found by the search and leave nothing
   assert.ok(problems.some((p) => p.includes('address-address: accepted, but its preservation answer is not yes')), problems.join('\n'))
   assert.ok(!problems.some((p) => p.includes('address-address: accepted, but address was not found')), problems.join('\n'))
 })
+
+test('a uuid reference refers by identity after any index NIST declares; an own uuid does not', async () => {
+  const { mapping } = buildMapping({ facts: await load('ssp'), schema, decisions, release: release.release, model: 'ssp' })
+  const part = (suffix, name) => {
+    const definition = mapping.definitions.find((d) => d.id.endsWith(suffix))
+    return [...definition.flags, ...definition.members].find((p) => p.name === name)
+  }
+  const component = part('assembly:by-component', 'component-uuid')
+  assert.deepEqual(component.references.map((r) => [r.identity, r.fragment, r.rule]), [['uuid', undefined, 'general.uuid-reference']])
+  assert.equal(component.rule, 'general.uuid-reference')
+  assert.equal(part('assembly:link', 'href').references[0].fragment, '#')
+  assert.equal(part('assembly:by-component', 'uuid').rule, 'general.own-uuid')
+  // The index NIST declares is tried first; identity comes last, for when the index finds no target.
+  const party = part('assembly:responsible-role', 'party-uuid')
+  assert.deepEqual(party.references.map((r) => r.index ?? r.identity), ['index-metadata-party-uuid', 'uuid'])
+  assert.equal(party.rule, 'general.reference')
+  // Without the rule, the values print as authored.
+  const without = { ...decisions, general: decisions.general.filter((r) => r.id !== 'general.uuid-reference') }
+  const before = buildMapping({ facts: await load('ssp'), schema, decisions: without, release: release.release, model: 'ssp' }).mapping
+  const plain = before.definitions.find((d) => d.id.endsWith('assembly:by-component')).flags.find((f) => f.name === 'component-uuid')
+  assert.equal(plain.references, undefined)
+})
+
+test('an assembly whose own uuid NIST requires prints as a section; one whose uuid is optional does not', async () => {
+  const { mapping } = buildMapping({ facts: await load('ssp'), schema, decisions, release: release.release, model: 'ssp' })
+  const treatments = (suffix) => mapping.definitions.find((d) => d.id.endsWith(suffix)).treatments
+  for (const suffix of ['assembly:statement', 'assembly:by-component'])
+    assert.deepEqual(treatments(suffix).map((t) => [t.when, t.element, t.rule]), [['always', 'section', 'general.identified-assembly']], suffix)
+  // A property's uuid is optional, so properties stay flat records.
+  assert.ok(!treatments('oscal-metadata:assembly:property').some((t) => t.rule === 'general.identified-assembly'))
+  // A name field still decides first.
+  assert.ok(!treatments('assembly:system-component').some((t) => t.rule === 'general.identified-assembly'))
+})

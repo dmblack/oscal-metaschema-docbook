@@ -22,14 +22,14 @@
       },
       "fallback": {
         "path": "decisions/fallback.json",
-        "sha256": "5707e8a1e5b725783469eae7096195c0c7dc7533086f62bbf2433ad1dc5fee03"
+        "sha256": "d8870bba60aa934b5c1782c25990e8b5f6f1cdfd33dcd840ba1de6b87f19d400"
       },
       "layers": [
         {
           "layer": 1,
           "name": "computed",
           "path": "decisions/layer-1-computed.json",
-          "sha256": "50dd8f8f3ce8c749734c02f24502f2aab3bf5d8be88ba1b85ea0f910edb4f981"
+          "sha256": "d5a11a0293f686463089fc6946c7da10f33e5b5efde7ccc9ef18773fddfde981"
         },
         {
           "layer": 2,
@@ -46,11 +46,11 @@
       ],
       "open": {
         "path": "decisions/open.json",
-        "sha256": "1477a39a1cc6c57091b86e5f57438a147a98c2347274a9ee32ea5a493c48fca8"
+        "sha256": "05c8161ed57c56b969fc27e7f10a5e421201b89e7b468bd86721cbf87bcca424"
       }
     },
     "review": {
-      "sha256": "96bb7bb34e04a5076c7d997775db74789498365cdc1df151fd6ef2bc042c0c2c"
+      "sha256": "92a7fc2da650951004794fc1b53934be17717331cfd663b88786aabee211a21c"
     },
     "mapping": {
       "path": "mappings/v1.2.3/component.json"
@@ -66,7 +66,7 @@
       },
       {
         "path": "src/mapping.mjs",
-        "sha256": "57e46164027f194c2b98de05e54c5080ccca709a973536e59e67ec0890068a0f"
+        "sha256": "6abc95977bf98875cc7330dde2c0f7633004818fdefc0271bf646bc1f6809fa0"
       },
       {
         "path": "src/layers.mjs",
@@ -74,7 +74,7 @@
       },
       {
         "path": "src/render.mjs",
-        "sha256": "f89bc75e337b289276245f10d3764e895d236990e03453fb6b463f53f1419dd5"
+        "sha256": "b931ce9b30c7c8b84cdae71b2ad7328580e102273f441097ba40c5619e7eff30"
       },
       {
         "path": "scripts/generate.mjs",
@@ -962,8 +962,7 @@
       "definition": "oscal-component-definition:assembly:capability",
       "part": null,
       "generic": [
-        "general.sectioning-assembly",
-        "general.assembly-entry"
+        "general.identified-assembly"
       ],
       "clashes": [
         "order:oscal-component-definition:assembly:capability"
@@ -1002,7 +1001,7 @@
       "definition": "oscal-component-definition:assembly:control-implementation",
       "part": null,
       "generic": [
-        "general.sectioning-assembly"
+        "general.identified-assembly"
       ],
       "clashes": [],
       "words": [
@@ -1038,6 +1037,24 @@
       "words": [
         "defined",
         "component"
+      ],
+      "candidates": [],
+      "proposals": [],
+      "findings": [
+        "control-implementation"
+      ]
+    },
+    {
+      "item": "oscal-component-definition:assembly:implemented-requirement",
+      "definition": "oscal-component-definition:assembly:implemented-requirement",
+      "part": null,
+      "generic": [],
+      "clashes": [
+        "order:oscal-component-definition:assembly:implemented-requirement"
+      ],
+      "words": [
+        "implemented",
+        "requirement"
       ],
       "candidates": [],
       "proposals": [],
@@ -1089,7 +1106,7 @@
       "definition": "oscal-component-definition:assembly:statement",
       "part": null,
       "generic": [
-        "general.assembly-entry"
+        "general.identified-assembly"
       ],
       "clashes": [],
       "words": [
@@ -1225,8 +1242,7 @@
       "definition": "oscal-metadata:assembly:action",
       "part": null,
       "generic": [
-        "general.flat-records",
-        "general.assembly-entry"
+        "general.identified-assembly"
       ],
       "clashes": [],
       "words": [
@@ -3395,6 +3411,7 @@
       "id": "control-implementation",
       "items": [
         "oscal-component-definition:assembly:control-implementation",
+        "oscal-component-definition:assembly:implemented-requirement",
         "oscal-component-definition:assembly:statement",
         "oscal-implementation-common:assembly:set-parameter",
         "oscal-component-definition:assembly:capability",

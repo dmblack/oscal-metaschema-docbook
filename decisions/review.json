@@ -459,6 +459,7 @@
       "id": "control-implementation",
       "items": [
         "oscal-ssp:assembly:control-implementation", "oscal-component-definition:assembly:control-implementation",
+        "oscal-ssp:assembly:implemented-requirement", "oscal-component-definition:assembly:implemented-requirement",
         "oscal-ssp:assembly:statement", "oscal-component-definition:assembly:statement",
         "oscal-ssp:assembly:by-component", "oscal-ssp:assembly:by-component/assembly:export",
         "oscal-ssp:assembly:by-component/assembly:export/assembly:provided", "oscal-ssp:assembly:by-component/assembly:export/assembly:responsibility",

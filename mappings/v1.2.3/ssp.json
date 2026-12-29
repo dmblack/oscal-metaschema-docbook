@@ -18,14 +18,14 @@
       },
       "fallback": {
         "path": "decisions/fallback.json",
-        "sha256": "5707e8a1e5b725783469eae7096195c0c7dc7533086f62bbf2433ad1dc5fee03"
+        "sha256": "d8870bba60aa934b5c1782c25990e8b5f6f1cdfd33dcd840ba1de6b87f19d400"
       },
       "layers": [
         {
           "layer": 1,
           "name": "computed",
           "path": "decisions/layer-1-computed.json",
-          "sha256": "50dd8f8f3ce8c749734c02f24502f2aab3bf5d8be88ba1b85ea0f910edb4f981"
+          "sha256": "d5a11a0293f686463089fc6946c7da10f33e5b5efde7ccc9ef18773fddfde981"
         },
         {
           "layer": 2,
@@ -42,7 +42,7 @@
       ],
       "open": {
         "path": "decisions/open.json",
-        "sha256": "1477a39a1cc6c57091b86e5f57438a147a98c2347274a9ee32ea5a493c48fca8"
+        "sha256": "05c8161ed57c56b969fc27e7f10a5e421201b89e7b468bd86721cbf87bcca424"
       }
     },
     "sssom": {
@@ -60,7 +60,7 @@
       },
       {
         "path": "src/mapping.mjs",
-        "sha256": "57e46164027f194c2b98de05e54c5080ccca709a973536e59e67ec0890068a0f"
+        "sha256": "6abc95977bf98875cc7330dde2c0f7633004818fdefc0271bf646bc1f6809fa0"
       },
       {
         "path": "src/layers.mjs",
@@ -68,7 +68,7 @@
       },
       {
         "path": "src/render.mjs",
-        "sha256": "f89bc75e337b289276245f10d3764e895d236990e03453fb6b463f53f1419dd5"
+        "sha256": "b931ce9b30c7c8b84cdae71b2ad7328580e102273f441097ba40c5619e7eff30"
       },
       {
         "path": "scripts/generate.mjs",
@@ -113,23 +113,23 @@
     "predicates": "An entry without recorded answers to the compatibility questions makes no claim about the kind of match: skos:mappingRelation. An entry that names a review proposal takes its predicate from the answers: skos:exactMatch when meaning, context, content and preservation are all yes; skos:closeMatch when content and preservation are yes and meaning and context are yes or partly. A record that no DocBook equivalent was found is skos:exactMatch to sssom:NoTermFound, as in SSSOM's own example.",
     "summary": {
       "slots": {
-        "1": 43,
+        "1": 50,
         "2": 0,
         "3": 19,
-        "fallback": 461
+        "fallback": 454
       },
       "entries": {
-        "1": 22,
+        "1": 23,
         "2": 0,
         "3": 12
       },
       "clashes": {
-        "open": 14,
+        "open": 21,
         "treated": {
           "1": 0,
           "2": 0,
           "3": 2,
-          "fallback": 6
+          "fallback": 13
         },
         "refused": 6
       },
@@ -157,7 +157,7 @@
   "counts": {
     "assemblies": 49,
     "definitions": 184,
-    "clashes": 14
+    "clashes": 21
   },
   "rules": [
     {
@@ -187,7 +187,7 @@
         "of": "varlistentry",
         "text": "A wrapper for a set of terms and the associated description in a variable list"
       },
-      "uses": 35,
+      "uses": 26,
       "register": "mapping.items-variablelist",
       "why": "The term is the formal name; the listitem holds its content."
     },
@@ -201,9 +201,23 @@
         "of": "seglistitem",
         "text": "A list item in a segmented list"
       },
-      "uses": 15,
+      "uses": 12,
       "register": "mapping.flat-records-segmentedlist",
       "why": "A segmentedlist, one segtitle per formal name."
+    },
+    {
+      "id": "general.identified-assembly",
+      "layer": "fallback",
+      "kind": "convention",
+      "applies": "An assembly without a name field whose own uuid NIST requires",
+      "docbook": "section",
+      "definition": {
+        "of": "section",
+        "text": "A recursive section"
+      },
+      "uses": 9,
+      "register": "mapping.native-docbook",
+      "why": "NIST requires the assembly to carry a machine-oriented identifier, which NIST defines as \"a persistent identity for an entity within the OSCAL models\". Each entity prints as a section, titled with its formal name, so that it can be referred to and nested lists stay shallow."
     },
     {
       "id": "general.indexed-token",
@@ -274,7 +288,7 @@
       "applies": null,
       "docbook": null,
       "definition": null,
-      "uses": 6,
+      "uses": 13,
       "register": "mapping.native-docbook",
       "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026."
     },
@@ -356,7 +370,7 @@
         "of": "varlistentry",
         "text": "A wrapper for a set of terms and the associated description in a variable list"
       },
-      "uses": 87,
+      "uses": 80,
       "register": "mapping.items-variablelist",
       "why": "The term is the formal name; the listitem holds the value."
     },
@@ -370,7 +384,7 @@
         "of": "section",
         "text": "A recursive section"
       },
-      "uses": 6,
+      "uses": 10,
       "register": "mapping.native-docbook",
       "why": "Titled with its formal name."
     },
@@ -392,6 +406,26 @@
         "mapping_justification": "semapv:ManualMappingCuration",
         "curation_rule": "general.uri",
         "curation_rule_text": "Chosen from the datatype alone: NIST describes only some uri values as locations, and others as identifiers or namespaces. Under review (DocBook's uri element, review proposal uri-identifiers)."
+      }
+    },
+    {
+      "id": "general.uuid-reference",
+      "layer": 1,
+      "kind": "source-fact",
+      "applies": "A uuid value other than an object's own uuid, or a uri-reference value that is # followed by a uuid, where no index-has-key constraint finds a target",
+      "docbook": "xref",
+      "definition": {
+        "of": "xref",
+        "text": "A cross reference to another part of the document"
+      },
+      "uses": 12,
+      "register": "mapping.reference-text",
+      "why": "NIST defines machine-oriented identifiers (datatype uuid) as giving \"a persistent identity for an entity within the OSCAL models, which can be used in other locations within related OSCAL models to reference the associated entity\" (Identifier Use and UUIDs). A uri-reference is formatted per RFC 3986, where a reference that is only a fragment is a same-document reference (section 4.4). So the value refers to the object in the document whose own uuid it is. Printed as general.reference prints: an xref with no text of its own when the target prints titled, a link holding the authored value when it prints untitled. When the document holds no object with that uuid, as in a plan that leverages another, the authored value prints unlinked and is reported as unresolved.",
+      "sssom": {
+        "predicate_id": "skos:mappingRelation",
+        "mapping_justification": "semapv:ManualMappingCuration",
+        "curation_rule": "general.uuid-reference",
+        "curation_rule_text": "NIST defines machine-oriented identifiers (datatype uuid) as giving \"a persistent identity for an entity within the OSCAL models, which can be used in other locations within related OSCAL models to reference the associated entity\" (Identifier Use and UUIDs). A uri-reference is formatted per RFC 3986, where a reference that is only a fragment is a same-document reference (section 4.4). So the value refers to the object in the document whose own uuid it is. Printed as general.reference prints: an xref with no text of its own when the target prints titled, a link holding the authored value when it prints untitled. When the document holds no object with that uuid, as in a plan that leverages another, the authored value prints unlinked and is reported as unresolved."
       }
     },
     {
@@ -1035,12 +1069,12 @@
       "description": "A single managed inventory item within the system.",
       "treatments": [
         {
-          "when": "otherwise",
-          "element": "varlistentry",
-          "term": {
+          "when": "always",
+          "element": "section",
+          "title": {
             "formalName": "Inventory Item"
           },
-          "rule": "general.assembly-entry"
+          "rule": "general.identified-assembly"
         }
       ],
       "flags": [
@@ -1193,7 +1227,16 @@
             "role": "uuid",
             "rule": "general.scalar"
           },
-          "rule": "general.scalar-entry"
+          "references": [
+            {
+              "identity": "uuid",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "missing": "the authored value, unlinked, reported as unresolved",
+              "rule": "general.uuid-reference"
+            }
+          ],
+          "rule": "general.uuid-reference"
         }
       ],
       "members": [
@@ -2077,17 +2120,12 @@
       "description": "An action applied by a role within a given party to the content.",
       "treatments": [
         {
-          "when": "repeated-and-flat",
-          "element": "seglistitem",
-          "rule": "general.flat-records"
-        },
-        {
-          "when": "otherwise",
-          "element": "varlistentry",
-          "term": {
+          "when": "always",
+          "element": "section",
+          "title": {
             "formalName": "Action"
           },
-          "rule": "general.assembly-entry"
+          "rule": "general.identified-assembly"
         }
       ],
       "flags": [
@@ -2884,7 +2922,17 @@
             "attribute": "xlink:href",
             "rule": "general.uri"
           },
-          "rule": "general.scalar-entry"
+          "references": [
+            {
+              "identity": "uuid",
+              "fragment": "#",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "missing": "the authored value, unlinked, reported as unresolved",
+              "rule": "general.uuid-reference"
+            }
+          ],
+          "rule": "general.uuid-reference"
         },
         {
           "name": "rel",
@@ -3796,6 +3844,13 @@
               "element": "xref or link",
               "text": "generated when the target prints titled, otherwise the authored value",
               "rule": "general.reference"
+            },
+            {
+              "identity": "uuid",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "missing": "the authored value, unlinked, reported as unresolved",
+              "rule": "general.uuid-reference"
             }
           ],
           "rule": "general.reference"
@@ -3828,6 +3883,13 @@
               "text": "authored value",
               "rule": "general.reference",
               "note": "NIST declares no unconditional index for this key, so no target is known."
+            },
+            {
+              "identity": "uuid",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "missing": "the authored value, unlinked, reported as unresolved",
+              "rule": "general.uuid-reference"
             }
           ],
           "rule": "general.reference"
@@ -4459,6 +4521,13 @@
               "element": "xref or link",
               "text": "generated when the target prints titled, otherwise the authored value",
               "rule": "general.reference"
+            },
+            {
+              "identity": "uuid",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "missing": "the authored value, unlinked, reported as unresolved",
+              "rule": "general.uuid-reference"
             }
           ],
           "rule": "general.reference"
@@ -4619,6 +4688,13 @@
               "element": "xref or link",
               "text": "generated when the target prints titled, otherwise the authored value",
               "rule": "general.reference"
+            },
+            {
+              "identity": "uuid",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "missing": "the authored value, unlinked, reported as unresolved",
+              "rule": "general.uuid-reference"
             }
           ],
           "rule": "general.reference"
@@ -4666,6 +4742,14 @@
       "formalName": "Authorization Boundary",
       "description": "A description of this system's authorization boundary, optionally supplemented by diagrams that illustrate the authorization boundary.",
       "treatments": [
+        {
+          "when": "contains-section",
+          "element": "section",
+          "title": {
+            "formalName": "Authorization Boundary"
+          },
+          "rule": "general.sectioning-assembly"
+        },
         {
           "when": "otherwise",
           "element": "varlistentry",
@@ -4767,6 +4851,18 @@
           },
           "rule": "general.multiline-entry"
         }
+      ],
+      "clashes": [
+        {
+          "id": "order:oscal-ssp:assembly:authorization-boundary",
+          "kind": "order",
+          "provisional": {
+            "wrap": "section",
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+            "rule": "general.order-section",
+            "layer": "fallback"
+          }
+        }
       ]
     },
     {
@@ -4776,12 +4872,12 @@
       "description": "Defines how the referenced component implements a set of controls.",
       "treatments": [
         {
-          "when": "otherwise",
-          "element": "varlistentry",
-          "term": {
+          "when": "always",
+          "element": "section",
+          "title": {
             "formalName": "Component Control Implementation"
           },
-          "rule": "general.assembly-entry"
+          "rule": "general.identified-assembly"
         }
       ],
       "flags": [
@@ -4799,7 +4895,16 @@
             "role": "uuid",
             "rule": "general.scalar"
           },
-          "rule": "general.scalar-entry"
+          "references": [
+            {
+              "identity": "uuid",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "missing": "the authored value, unlinked, reported as unresolved",
+              "rule": "general.uuid-reference"
+            }
+          ],
+          "rule": "general.uuid-reference"
         },
         {
           "name": "uuid",
@@ -4957,6 +5062,18 @@
           },
           "rule": "general.multiline-entry"
         }
+      ],
+      "clashes": [
+        {
+          "id": "order:oscal-ssp:assembly:by-component",
+          "kind": "order",
+          "provisional": {
+            "wrap": "section",
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+            "rule": "general.order-section",
+            "layer": "fallback"
+          }
+        }
       ]
     },
     {
@@ -4965,6 +5082,14 @@
       "formalName": "Export",
       "description": "Identifies content intended for external consumption, such as with leveraged organizations.",
       "treatments": [
+        {
+          "when": "contains-section",
+          "element": "section",
+          "title": {
+            "formalName": "Export"
+          },
+          "rule": "general.sectioning-assembly"
+        },
         {
           "when": "otherwise",
           "element": "varlistentry",
@@ -5077,6 +5202,18 @@
           },
           "rule": "general.multiline-entry"
         }
+      ],
+      "clashes": [
+        {
+          "id": "order:oscal-ssp:assembly:by-component/assembly:export",
+          "kind": "order",
+          "provisional": {
+            "wrap": "section",
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+            "rule": "general.order-section",
+            "layer": "fallback"
+          }
+        }
       ]
     },
     {
@@ -5086,12 +5223,12 @@
       "description": "Describes a capability which may be inherited by a leveraging system.",
       "treatments": [
         {
-          "when": "otherwise",
-          "element": "varlistentry",
-          "term": {
+          "when": "always",
+          "element": "section",
+          "title": {
             "formalName": "Provided Control Implementation"
           },
-          "rule": "general.assembly-entry"
+          "rule": "general.identified-assembly"
         }
       ],
       "flags": [
@@ -5205,12 +5342,12 @@
       "description": "Describes a control implementation responsibility imposed on a leveraging system.",
       "treatments": [
         {
-          "when": "otherwise",
-          "element": "varlistentry",
-          "term": {
+          "when": "always",
+          "element": "section",
+          "title": {
             "formalName": "Control Implementation Responsibility"
           },
-          "rule": "general.assembly-entry"
+          "rule": "general.identified-assembly"
         }
       ],
       "flags": [
@@ -5241,10 +5378,16 @@
             {
               "index": "by-component-export-provided-uuid",
               "context": "oscal-ssp:assembly:by-component/assembly:export",
-              "element": "link",
-              "attribute": "linkend",
-              "text": "authored value",
+              "element": "xref",
+              "text": "generated",
               "rule": "general.reference"
+            },
+            {
+              "identity": "uuid",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "missing": "the authored value, unlinked, reported as unresolved",
+              "rule": "general.uuid-reference"
             }
           ],
           "rule": "general.reference"
@@ -5350,12 +5493,12 @@
       "description": "Describes a control implementation inherited by a leveraging system.",
       "treatments": [
         {
-          "when": "otherwise",
-          "element": "varlistentry",
-          "term": {
+          "when": "always",
+          "element": "section",
+          "title": {
             "formalName": "Inherited Control Implementation"
           },
-          "rule": "general.assembly-entry"
+          "rule": "general.identified-assembly"
         }
       ],
       "flags": [
@@ -5382,7 +5525,16 @@
             "role": "uuid",
             "rule": "general.scalar"
           },
-          "rule": "general.scalar-entry"
+          "references": [
+            {
+              "identity": "uuid",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "missing": "the authored value, unlinked, reported as unresolved",
+              "rule": "general.uuid-reference"
+            }
+          ],
+          "rule": "general.uuid-reference"
         }
       ],
       "members": [
@@ -5450,12 +5602,12 @@
       "description": "Describes how this system satisfies a responsibility imposed by a leveraged system.",
       "treatments": [
         {
-          "when": "otherwise",
-          "element": "varlistentry",
-          "term": {
+          "when": "always",
+          "element": "section",
+          "title": {
             "formalName": "Satisfied Control Implementation Responsibility"
           },
-          "rule": "general.assembly-entry"
+          "rule": "general.identified-assembly"
         }
       ],
       "flags": [
@@ -5482,7 +5634,16 @@
             "role": "uuid",
             "rule": "general.scalar"
           },
-          "rule": "general.scalar-entry"
+          "references": [
+            {
+              "identity": "uuid",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "missing": "the authored value, unlinked, reported as unresolved",
+              "rule": "general.uuid-reference"
+            }
+          ],
+          "rule": "general.uuid-reference"
         }
       ],
       "members": [
@@ -5648,6 +5809,14 @@
       "description": "A description of the logical flow of information within the system and across its boundaries, optionally supplemented by diagrams that illustrate these flows.",
       "treatments": [
         {
+          "when": "contains-section",
+          "element": "section",
+          "title": {
+            "formalName": "Data Flow"
+          },
+          "rule": "general.sectioning-assembly"
+        },
+        {
           "when": "otherwise",
           "element": "varlistentry",
           "term": {
@@ -5748,6 +5917,18 @@
           },
           "rule": "general.multiline-entry"
         }
+      ],
+      "clashes": [
+        {
+          "id": "order:oscal-ssp:assembly:data-flow",
+          "kind": "order",
+          "provisional": {
+            "wrap": "section",
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+            "rule": "general.order-section",
+            "layer": "fallback"
+          }
+        }
       ]
     },
     {
@@ -5757,17 +5938,12 @@
       "description": "A graphic that provides a visual representation the system, or some aspect of it.",
       "treatments": [
         {
-          "when": "repeated-and-flat",
-          "element": "seglistitem",
-          "rule": "general.flat-records"
-        },
-        {
-          "when": "otherwise",
-          "element": "varlistentry",
-          "term": {
+          "when": "always",
+          "element": "section",
+          "title": {
             "formalName": "Diagram"
           },
-          "rule": "general.assembly-entry"
+          "rule": "general.identified-assembly"
         }
       ],
       "flags": [
@@ -6132,6 +6308,18 @@
           },
           "rule": "general.multiline-entry"
         }
+      ],
+      "clashes": [
+        {
+          "id": "order:oscal-ssp:assembly:implemented-requirement",
+          "kind": "order",
+          "provisional": {
+            "wrap": "section",
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+            "rule": "general.order-section",
+            "layer": "fallback"
+          }
+        }
       ]
     },
     {
@@ -6164,7 +6352,17 @@
             "attribute": "xlink:href",
             "rule": "general.uri"
           },
-          "rule": "general.scalar-entry"
+          "references": [
+            {
+              "identity": "uuid",
+              "fragment": "#",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "missing": "the authored value, unlinked, reported as unresolved",
+              "rule": "general.uuid-reference"
+            }
+          ],
+          "rule": "general.uuid-reference"
         }
       ],
       "members": [
@@ -6211,6 +6409,14 @@
       "formalName": "Network Architecture",
       "description": "A description of the system's network architecture, optionally supplemented by diagrams that illustrate the network architecture.",
       "treatments": [
+        {
+          "when": "contains-section",
+          "element": "section",
+          "title": {
+            "formalName": "Network Architecture"
+          },
+          "rule": "general.sectioning-assembly"
+        },
         {
           "when": "otherwise",
           "element": "varlistentry",
@@ -6312,6 +6518,18 @@
           },
           "rule": "general.multiline-entry"
         }
+      ],
+      "clashes": [
+        {
+          "id": "order:oscal-ssp:assembly:network-architecture",
+          "kind": "order",
+          "provisional": {
+            "wrap": "section",
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+            "rule": "general.order-section",
+            "layer": "fallback"
+          }
+        }
       ]
     },
     {
@@ -6406,17 +6624,12 @@
       "description": "Identifies which statements within a control are addressed.",
       "treatments": [
         {
-          "when": "repeated-and-flat",
-          "element": "seglistitem",
-          "rule": "general.flat-records"
-        },
-        {
-          "when": "otherwise",
-          "element": "varlistentry",
-          "term": {
+          "when": "always",
+          "element": "section",
+          "title": {
             "formalName": "Specific Control Statement"
           },
-          "rule": "general.assembly-entry"
+          "rule": "general.identified-assembly"
         }
       ],
       "flags": [
@@ -6525,6 +6738,18 @@
             }
           },
           "rule": "general.multiline-entry"
+        }
+      ],
+      "clashes": [
+        {
+          "id": "order:oscal-ssp:assembly:statement",
+          "kind": "order",
+          "provisional": {
+            "wrap": "section",
+            "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+            "rule": "general.order-section",
+            "layer": "fallback"
+          }
         }
       ]
     },
@@ -7137,7 +7362,16 @@
             "role": "uuid",
             "rule": "general.scalar"
           },
-          "rule": "general.scalar-entry"
+          "references": [
+            {
+              "identity": "uuid",
+              "element": "xref or link",
+              "text": "generated when the target prints titled, otherwise the authored value",
+              "missing": "the authored value, unlinked, reported as unresolved",
+              "rule": "general.uuid-reference"
+            }
+          ],
+          "rule": "general.uuid-reference"
         },
         {
           "name": "date-authorized",
@@ -7778,7 +8012,91 @@
       "id": "order:oscal-metadata:assembly:metadata",
       "kind": "order",
       "definition": "oscal-metadata:assembly:metadata",
-      "detail": "NIST's model order puts document-ids, props, links, locations, parties, responsible-parties, actions, remarks after revisions, which can print as a section; DocBook places a section's blocks before its subsections",
+      "detail": "NIST's model order puts document-ids, props, links, locations, parties, responsible-parties, remarks after revisions, which can print as a section; DocBook places a section's blocks before its subsections",
+      "provisional": {
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+        "rule": "general.order-section",
+        "layer": "fallback"
+      }
+    },
+    {
+      "id": "order:oscal-ssp:assembly:authorization-boundary",
+      "kind": "order",
+      "definition": "oscal-ssp:assembly:authorization-boundary",
+      "detail": "NIST's model order puts remarks after diagrams, which can print as a section; DocBook places a section's blocks before its subsections",
+      "provisional": {
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+        "rule": "general.order-section",
+        "layer": "fallback"
+      }
+    },
+    {
+      "id": "order:oscal-ssp:assembly:by-component",
+      "kind": "order",
+      "definition": "oscal-ssp:assembly:by-component",
+      "detail": "NIST's model order puts responsible-roles, remarks after export, which can print as a section; DocBook places a section's blocks before its subsections",
+      "provisional": {
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+        "rule": "general.order-section",
+        "layer": "fallback"
+      }
+    },
+    {
+      "id": "order:oscal-ssp:assembly:by-component/assembly:export",
+      "kind": "order",
+      "definition": "oscal-ssp:assembly:by-component/assembly:export",
+      "detail": "NIST's model order puts remarks after provided, which can print as a section; DocBook places a section's blocks before its subsections",
+      "provisional": {
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+        "rule": "general.order-section",
+        "layer": "fallback"
+      }
+    },
+    {
+      "id": "order:oscal-ssp:assembly:data-flow",
+      "kind": "order",
+      "definition": "oscal-ssp:assembly:data-flow",
+      "detail": "NIST's model order puts remarks after diagrams, which can print as a section; DocBook places a section's blocks before its subsections",
+      "provisional": {
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+        "rule": "general.order-section",
+        "layer": "fallback"
+      }
+    },
+    {
+      "id": "order:oscal-ssp:assembly:implemented-requirement",
+      "kind": "order",
+      "definition": "oscal-ssp:assembly:implemented-requirement",
+      "detail": "NIST's model order puts remarks after statements, which can print as a section; DocBook places a section's blocks before its subsections",
+      "provisional": {
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+        "rule": "general.order-section",
+        "layer": "fallback"
+      }
+    },
+    {
+      "id": "order:oscal-ssp:assembly:network-architecture",
+      "kind": "order",
+      "definition": "oscal-ssp:assembly:network-architecture",
+      "detail": "NIST's model order puts remarks after diagrams, which can print as a section; DocBook places a section's blocks before its subsections",
+      "provisional": {
+        "wrap": "section",
+        "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
+        "rule": "general.order-section",
+        "layer": "fallback"
+      }
+    },
+    {
+      "id": "order:oscal-ssp:assembly:statement",
+      "kind": "order",
+      "definition": "oscal-ssp:assembly:statement",
+      "detail": "NIST's model order puts remarks after by-components, which can print as a section; DocBook places a section's blocks before its subsections",
       "provisional": {
         "wrap": "section",
         "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",
@@ -7802,7 +8120,7 @@
       "id": "order:oscal-ssp:assembly:system-implementation",
       "kind": "order",
       "definition": "oscal-ssp:assembly:system-implementation",
-      "detail": "NIST's model order puts users, inventory-items, remarks after leveraged-authorizations, which can print as a section; DocBook places a section's blocks before its subsections",
+      "detail": "NIST's model order puts users, remarks after leveraged-authorizations, which can print as a section; DocBook places a section's blocks before its subsections",
       "provisional": {
         "wrap": "section",
         "why": "Keeps NIST's model order within DocBook's content model: a block that follows a subsection prints in a section titled with the member's formal name. Applied to every order clash. As in the native-mapping preview of 27 December 2026.",

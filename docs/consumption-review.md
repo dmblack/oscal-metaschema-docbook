@@ -249,26 +249,29 @@ leaves out implementation status and interconnections.
 
 ## References: label from the context, then a cross-reference
 
-Proposed 2026-12-28. Each reference with the `uuid` datatype, or an `href`
-that starts with `#`, other than an object's own `uuid`, prints by the first of
-these that applies:
+Built 2026-12-28 as `general.uuid-reference` (layer 1). Each reference with the `uuid` datatype, or an
+`href` that is `#` and a uuid, other than an object's own `uuid`, prints by the first of these
+that applies:
 
-1. **The immediate context, when it has text.** This is a link's own `text`,
-   which NIST defines as "A textual label to associate with the link, which may
-   be used for presentation in a tool."
-2. **Otherwise, a DocBook `xref`, when the target is in the document.** The
-   mapping states only that the value is a cross reference, which the datatype
-   gives. DocBook XSL writes the wording from the target, as it already does
-   for parties ("Section 1.9, “Legal Department”"). Neither tool adds wording
-   of its own.
-3. **Otherwise, the authored value, unlinked, listed in the conversion
-   report.**
+1. **Text the author wrote stays as written.** A markup link keeps its own text. A link
+   assembly's `text` prints in its own column; NIST defines it as "A textual label to associate
+   with the link, which may be used for presentation in a tool."
+2. **An identifier the author wrote becomes a DocBook `xref`, when the target is in the
+   document.** An index NIST declares is tried first; identity by uuid comes after it, so a
+   conditional index that finds no target still resolves. DocBook XSL writes the wording from the
+   target, as it already does for parties ("Section 1.9, “Legal Department”"). Neither tool adds
+   wording of its own.
+3. **Otherwise, the authored value, unlinked, listed in the binding map's `unresolved` report.**
+
+This refines the order first proposed, where the link's own text replaced its `#uuid`. A render
+showed that rule printing each link's text twice in a table: once as the reference and again in
+its Link Text column.
 
 What it gives in NIST's `ssp-example`, tested as a render:
 
 | Reference | Before | After |
 |---|---|---|
-| Component links with text (3) | `#795533ab-…` | the link's text, "Ensures logs from components…" |
+| Component links with text (3) | `#795533ab-…` | Section 4.8, “Enterprise Logging, Monitoring, and Alerting Policy”, with the link's text beside it |
 | `import-profile/@href` | `#b78aa3ec-…` | `[1]`, the bibliography entry's number |
 | Component references in the control section (14) | `795533ab-9427-4abe-820f-0b571bacfe6d` | Section 4.8, “Enterprise Logging, Monitoring, and Alerting Policy” |
 
@@ -290,12 +293,14 @@ Limits:
 
 - Step 3 revises oscal-docbook's rule `links.resolve-or-fail`, which refuses
   missing targets (decided 2026-12-09).
-- In steps 1 and 2 the authored uuid is no longer printed; it remains in the
-  source map. This is a decision against printing the original value.
+- In step 2 the authored uuid is no longer printed; it remains in the source
+  map. This is a decision against printing the original value.
 - The profile's `[1]` points to an untitled bibliography entry: the resource
   has no title in NIST's example (backlog item 7, and a report to NIST).
-- Where a link has text, a table also prints the same text in its Link Text
-  column.
+- With tables on, an external URL can still overflow a narrow column: DocBook
+  XSL breaks a URL for display (`ulink.hyphenate`) only when the link has no
+  text of its own, and the mapping gives each link its URL as text. Seen in a
+  component-definition whose properties carry a namespace URL.
 
 ## Order of work for the MVP
 
