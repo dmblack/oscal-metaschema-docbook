@@ -302,12 +302,57 @@ Limits:
   text of its own, and the mapping gives each link its URL as text. Seen in a
   component-definition whose properties carry a namespace URL.
 
+## The render as built (2026-12-29)
+
+With `general.uuid-reference` and `general.identified-assembly` (0e0c77f) and
+oscal-docbook 3a5990c, NIST's `ssp-example` (resource remarks deleted, as
+labelled under [What was rendered](#what-was-rendered)) publishes at 10 pages,
+down from 14, with no raw identifiers. Entities print as sections, labels sit
+beside their values and properties and links are tables. That is the shape of
+the FedRAMP SSP template's per-object key-value tables.
+
+The Sheetfed job used only documented job fields and DocBook XSL parameters,
+with no attribute sets, roles or stylesheets. Every value below differs from
+its default, so each is recorded with its reason:
+
+| Setting | Default | Render | Reason |
+|---|---|---|---|
+| `section.autolabel` | 0 | 1 | Numbered sections, as in SP 800-18r2's outline and the FedRAMP template |
+| `section.label.includes.component.label` | 0 | 1 | Section numbers include the chapter number; a style choice |
+| `bibliography.numbered` | 0 | 1 | Unnumbered, DocBook XSL labels an entry with its `abbrev`, else its `xreflabel`, else its id (`fo/biblio.xsl`, `biblioentry.label`). Resources have no `abbrev`, so a reference would print the generated id. See backlog item 8 |
+| `segmentedlist.as.table` | 0 | 1 | Properties and links as tables, the FedRAMP key-value pattern |
+| `variablelist.as.blocks` | 0 | 0 (default) | Labels beside values; DocBook XSL's own default |
+| `page.size`, `page.margins` | Letter, 0.4in | A4, 20mm | A4 is the ISO size; 20mm is a convention with no source |
+| `page.numbers` | off | on | A release needs contents page numbers |
+| `target.date` | the current time | fixed | Reproducible output only; no effect on layout |
+| `markings.classification` | none | UNOFFICIAL | Example marking; a real scheme belongs to the publishing organisation |
+
+The job, as run:
+
+```json
+{
+  "document": "ssp.xml",
+  "styles": {
+    "parameters": {
+      "section.autolabel": 1,
+      "section.label.includes.component.label": 1,
+      "bibliography.numbered": 1,
+      "segmentedlist.as.table": 1
+    }
+  },
+  "page": { "size": "A4", "margins": "20mm", "numbers": true },
+  "target": { "type": "pdf", "date": "2026-12-28T00:00:00Z" },
+  "markings": { "classification": "UNOFFICIAL" }
+}
+```
+
 ## Order of work for the MVP
 
 1. References labelled from the context, then by cross-reference, so tables
-   become possible.
+   become possible. **Done** (0e0c77f).
 2. Tables for segmented lists, as a Sheetfed job setting, then checked
-   against the overflow refusals.
+   against the overflow refusals. **Done** for the NIST SSP examples; see
+   [The render as built](#the-render-as-built-2026-12-29).
 3. A decision on reading order and headings: OSCAL order, or SP 800-18r2 as
    a sourced arrangement, kept apart from the mapping.
 4. The resolved profile as a second input, for the control text.
@@ -319,12 +364,14 @@ Limits:
 | # | Item | Status |
 |---|---|---|
 | 1 | Use-site formal names for impact levels ("Confidentiality Impact Level" in place of "Impact Level") | agreed, provided there is no inference or override |
-| 2 | Component uuids (`by-component/@component-uuid`, `implemented-component/@component-uuid`) print as a cross-reference when the component is in the document. NIST 1.2.3 declares no index-has-key for them. | proposed under References; now step 1 |
-| 3 | `#uuid` link text: the link's own text, else a cross-reference, else the authored value unlinked | proposed under References; now step 1. A dangling `linkend` is invalid DocBook (an IDREF), so a missing target prints unlinked and is reported, which revises `links.resolve-or-fail`. |
+| 2 | Component uuids (`by-component/@component-uuid`, `implemented-component/@component-uuid`) print as a cross-reference when the component is in the document. NIST 1.2.3 declares no index-has-key for them. | built: identity reference (`general.uuid-reference`) |
+| 3 | `#uuid` link text: the link's own text, else a cross-reference, else the authored value unlinked | built as described under References. A dangling `linkend` is invalid DocBook (an IDREF), so a missing target prints unlinked and is reported, which revises `links.resolve-or-fail`. |
 | 4 | The `placement:…resource#remarks` clash refuses 4 of 5 NIST SSP examples | open |
 | 5 | Resolved catalog or profile as a second input | needed for the control text |
-| 6 | `segmentedlist.as.table` and nesting | now steps 2 and 5 |
+| 6 | `segmentedlist.as.table` and nesting | tables done; identified assemblies print as sections (`general.identified-assembly`, a convention); single-value collapse open |
 | 7 | Raw timestamps, the date printed twice, the revision section titled like the document, and bibliography entry 1 untitled | open |
+| 8 | Bibliography labels depend on `bibliography.numbered`: without it a reference to a resource prints its generated id. Mapping a resource title to `abbrev` would be inference, not a stated equivalence | open; numbering used meanwhile |
+| 9 | `general.identified-assembly` is a convention. It needs a standards source (layer 2) or narrowing to what NIST states, if it is to stand as fact | open |
 
 Upstream reports still to file with NIST:
 - U+E002 in place of "ft" in `ifa_ssp-example`;
